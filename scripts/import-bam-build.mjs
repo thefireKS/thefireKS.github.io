@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve, join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assembleBamBuild } from "./assemble-bam-build.mjs";
@@ -53,9 +53,15 @@ try {
   const files = [...await filesIn(build), ...(hasStreaming ? await filesIn(streaming) : [])];
   const bytes = files.reduce((total, file) => total + file.size, 0);
   if (bytes >= 1000000000) throw new Error("The build exceeds GitHub Pages' 1 GB site limit; reduce the Web build before importing.");
-  const version = Date.now().toString(36);
+  const sourceInfo = await readFile(join(source, "source.json"), "utf8").then(JSON.parse, (error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (sourceInfo && !/^[a-f0-9]{40,64}$/.test(sourceInfo.commit)) throw new Error("Invalid source commit in source.json");
+  const version = `${sourceInfo ? sourceInfo.commit.slice(0, 12) + "-" : ""}${Date.now().toString(36)}`;
   const url = (name) => `./Build/${encodeURIComponent(name)}?v=${version}`;
   const config = {
+    ...(sourceInfo ? { sourceCommit: sourceInfo.commit } : {}),
     loaderUrl: url(loader), dataUrl: url(data), frameworkUrl: url(framework), codeUrl: url(wasm),
     streamingAssetsUrl: "./StreamingAssets", companyName: "halfwaypixel", productName: "BAM", productVersion: version,
   };
@@ -85,7 +91,7 @@ try {
       }
       entries.push({ path, size: file.size, sha256: hash.digest("hex"), parts });
     }
-    await writeFile(join(staging, "manifest.json"), JSON.stringify({ config, files: entries }, null, 2) + "\n");
+    await writeFile(join(staging, "manifest.json"), JSON.stringify({ config, files: entries, ...(sourceInfo ? { source: sourceInfo } : {}) }, null, 2) + "\n");
     await rm(storage, { recursive: true, force: true });
     await rename(staging, storage);
   } finally { await rm(staging, { recursive: true, force: true }); }
