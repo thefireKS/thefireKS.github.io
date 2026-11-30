@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/assemble-bam-build.mjs && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "import:bam": "node scripts/import-bam-build.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

@@ -1,0 +1,55 @@
+{
+  "config": {
+    "loaderUrl": "./Build/WebGL.loader.js?v=mx3pnizw",
+    "dataUrl": "./Build/WebGL.data.unityweb?v=mx3pnizw",
+    "frameworkUrl": "./Build/WebGL.framework.js.unityweb?v=mx3pnizw",
+    "codeUrl": "./Build/WebGL.wasm.unityweb?v=mx3pnizw",
+    "streamingAssetsUrl": "./StreamingAssets",
+    "companyName": "halfwaypixel",
+    "productName": "BAM",
+    "productVersion": "mx3pnizw"
+  },
+  "files": [
+    {
+      "path": "Build/WebGL.data.unityweb",
+      "size": 99494289,
+      "sha256": "fc841a2aaa108eda17fffb9f17f88270674a7e06dc451cec45eb037da8485d67",
+      "parts": [
+        "Build/WebGL.data.unityweb.part-000",
+        "Build/WebGL.data.unityweb.part-001"
+      ]
+    },
+    {
+      "path": "Build/WebGL.framework.js.unityweb",
+      "size": 92144,
+      "sha256": "17f285e8f3879b1574401b37e696cd5994309964a3ff4d6376791469d6727967",
+      "parts": [
+        "Build/WebGL.framework.js.unityweb"
+      ]
+    },
+    {
+      "path": "Build/WebGL.loader.js",
+      "size": 47866,
+      "sha256": "bf6cb10d9b6d1086373aa225c3fd7e772f40576c598b8d429556722ba41c5e64",
+      "parts": [
+        "Build/WebGL.loader.js"
+      ]
+    },
+    {
+      "path": "Build/WebGL.wasm.unityweb",
+      "size": 14150805,
+      "sha256": "b30b81aa9fda4ca6bcede7ec97a14f64a7fee1fb08ccd3d5386ffe06550493eb",
+      "parts": [
+        "Build/WebGL.wasm.unityweb"
+      ]
+    },
+    {
+      "path": "StreamingAssets/ThirdParty/Net.Codecrete.QrCodeGenerator-LICENSE.txt",
+      "size": 1079,
+      "sha256": "0b779e4665125a151b77b93a636bfec5ceb2c9ce656408f46a4f312e80745c35",
+      "parts": [
+        "StreamingAssets/ThirdParty/Net.Codecrete.QrCodeGenerator-LICENSE.txt"
+      ]
+    }
+  ]
+}

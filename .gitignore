@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Reassembled Unity files; Git-sized source parts live in game-builds/bam/.
+/public/bam/Build/
+/public/bam/StreamingAssets/
+/public/bam/build.json

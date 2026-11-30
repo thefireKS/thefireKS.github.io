@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101513" />
+    <meta name="description" content="Б.А.М. — кооперативная игра для двоих. Играть в браузере." />
+    <title>Б.А.М. — играть</title>
+    <style>
+      :root { color-scheme: dark; font: 18px/1.5 system-ui, sans-serif; background: #101513; color: #f3f5ef; }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+      #game { position: fixed; inset: 0; background: #101513; }
+      canvas { display: block; width: 100%; height: 100%; outline: none; }
+      #cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; background: #101513; }
+      .menu { width: min(100%, 28rem); text-align: center; }
+      h1 { margin: 0 0 .5rem; font-size: clamp(3rem, 12vw, 5rem); line-height: 1.1; }
+      p { margin: 0 0 1.5rem; }
+      #status { color: #b7c4ba; font-size: .9rem; }
+      button { min-height: 3rem; padding: .8rem 2rem; border: 0; border-radius: .4rem; background: #d3eb96; color: #172010; font: inherit; font-weight: 650; cursor: pointer; }
+      button:hover { background: #e4f5b8; }
+      button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+      button:disabled { opacity: .5; cursor: wait; }
+      progress { display: block; width: 100%; height: .6rem; margin-bottom: 1.5rem; accent-color: #d3eb96; }
+      #fullscreen { position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); min-height: 2.5rem; padding: .5rem .9rem; background: #172019dd; color: #f3f5ef; font-size: .8rem; }
+    </style>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="canvas" tabindex="0" aria-label="Игра Б.А.М." hidden></canvas>
+      <section id="cover" aria-labelledby="title">
+        <div class="menu">
+          <h1 id="title">Б.А.М.</h1>
+          <p>Кооперативная игра для двоих</p>
+          <p id="status" role="status">Подготовка к запуску…</p>
+          <progress id="progress" max="1" value="0" aria-label="Загрузка игры" hidden></progress>
+          <button id="start" type="button" disabled>Играть</button>
+          <noscript><p>Для запуска игры включите JavaScript в браузере.</p></noscript>
+        </div>
+      </section>
+      <button id="fullscreen" type="button" hidden>Во весь экран</button>
+    </main>
+    <script src="./game.js" defer></script>
+  </body>
+</html>
