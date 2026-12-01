@@ -1,20 +1,20 @@
 {
   "config": {
-    "sourceCommit": "654091369f8a433824e5fd7350039ee63c7d0eae",
-    "loaderUrl": "./Build/WebGL.loader.js?v=654091369f8a-mx4nod5j",
-    "dataUrl": "./Build/WebGL.data.unityweb?v=654091369f8a-mx4nod5j",
-    "frameworkUrl": "./Build/WebGL.framework.js.unityweb?v=654091369f8a-mx4nod5j",
-    "codeUrl": "./Build/WebGL.wasm.unityweb?v=654091369f8a-mx4nod5j",
+    "sourceCommit": "d4e321db6a9426b0bce6a90230964927e9c9b8d6",
+    "loaderUrl": "./Build/WebGL.loader.js?v=d4e321db6a94-mx4qyr6g",
+    "dataUrl": "./Build/WebGL.data.unityweb?v=d4e321db6a94-mx4qyr6g",
+    "frameworkUrl": "./Build/WebGL.framework.js.unityweb?v=d4e321db6a94-mx4qyr6g",
+    "codeUrl": "./Build/WebGL.wasm.unityweb?v=d4e321db6a94-mx4qyr6g",
     "streamingAssetsUrl": "./StreamingAssets",
     "companyName": "halfwaypixel",
     "productName": "BAM",
-    "productVersion": "654091369f8a-mx4nod5j"
+    "productVersion": "d4e321db6a94-mx4qyr6g"
   },
   "files": [
     {
       "path": "Build/WebGL.data.unityweb",
-      "size": 64342779,
-      "sha256": "a434deeee84a65302f35ca1c7f698398866143710c071d779a7d16b825143989",
+      "size": 68131773,
+      "sha256": "a94675fddfba909e91b3e1ca51d17b45e0c580e0f1d2d204f4de702e9e69c453",
       "parts": [
         "Build/WebGL.data.unityweb"
       ]
@@ -53,7 +53,7 @@
     }
   ],
   "source": {
-    "commit": "654091369f8a433824e5fd7350039ee63c7d0eae",
-    "builtAt": "2026-12-01T12:10:58.946Z"
+    "commit": "d4e321db6a9426b0bce6a90230964927e9c9b8d6",
+    "builtAt": "2026-12-01T13:43:02.531Z"
   }
 }
