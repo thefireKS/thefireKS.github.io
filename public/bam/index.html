@@ -23,6 +23,9 @@
       button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
       button:disabled { opacity: .5; cursor: wait; }
       progress { display: block; width: 100%; height: .6rem; margin-bottom: 1.5rem; accent-color: #d3eb96; }
+      #external-link { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; background: #101513ee; }
+      #external-link a { display: inline-block; margin-bottom: 1rem; color: #d3eb96; font-size: 1.2rem; }
+      #external-link button { display: block; margin: auto; }
       #fullscreen { position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); min-height: 2.5rem; padding: .5rem .9rem; background: #172019dd; color: #f3f5ef; font-size: .8rem; }
     </style>
   </head>
@@ -40,7 +43,15 @@
         </div>
       </section>
       <button id="fullscreen" type="button" hidden>Во весь экран</button>
+      <section id="external-link" role="dialog" aria-modal="true" aria-labelledby="external-title" hidden>
+        <div class="menu">
+          <h2 id="external-title">Открыть внешнюю страницу</h2>
+          <p>Если браузер не открыл новую вкладку, нажмите на ссылку.</p>
+          <a id="external-url" target="_blank" rel="noopener noreferrer">Открыть страницу</a>
+          <button id="external-close" type="button">Вернуться к игре</button>
+        </div>
+      </section>
     </main>
-    <script src="./game.js" defer></script>
+    <script src="./game.js?v=fullscreen-links-1" defer></script>
   </body>
 </html>

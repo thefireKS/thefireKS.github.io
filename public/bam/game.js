@@ -41,6 +41,73 @@ function enterFullscreen() {
   }
 }
 
+// Unity's Application.OpenURL uses this window.open signature. In Arc, opening
+// the new tab while fullscreen is still unwinding can leave the canvas black.
+const openWindow = window.open.bind(window);
+const externalLink = document.querySelector("#external-link");
+const externalUrl = document.querySelector("#external-url");
+let openingExternalLink = false;
+
+function showExternalLink(url, error) {
+  console.info("Open the external page manually:", error);
+  externalUrl.href = url;
+  externalLink.hidden = false;
+  externalUrl.focus();
+}
+
+async function openAfterFullscreen(url) {
+  openingExternalLink = true;
+  let exitTimeout;
+  try {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!exit) throw new Error("Fullscreen exit is unavailable");
+    await Promise.race([
+      Promise.resolve(exit.call(document)),
+      new Promise((_, reject) => {
+        exitTimeout = setTimeout(() => reject(new Error("Fullscreen exit timed out")), 2000);
+      }),
+    ]);
+    clearTimeout(exitTimeout);
+    // Let Unity render the new canvas size while the game tab still has focus.
+    await new Promise((resolve) => {
+      const fallback = setTimeout(resolve, 200);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(fallback);
+        resolve();
+      }));
+    });
+    const opened = openWindow(url, "_blank", "");
+    if (!opened) throw new Error("The browser blocked the new tab");
+    opened.opener = null;
+  } catch (error) {
+    showExternalLink(url, error);
+  } finally {
+    clearTimeout(exitTimeout);
+    openingExternalLink = false;
+    syncFullscreenButton();
+  }
+}
+
+window.open = function(url, target, features) {
+  const activeFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+  if (phase !== "playing" || !activeFullscreen || !game.contains(activeFullscreen)
+      || target !== "_blank" || features !== "") {
+    return openWindow(...arguments);
+  }
+  let destination;
+  try { destination = new URL(url, document.baseURI); }
+  catch { return openWindow(...arguments); }
+  if (!["http:", "https:"].includes(destination.protocol)) return openWindow(...arguments);
+  if (!openingExternalLink) void openAfterFullscreen(destination.href);
+  return null; // Unity does not use the return value of Application.OpenURL.
+};
+
+document.querySelector("#external-close").addEventListener("click", () => {
+  externalLink.hidden = true;
+  canvas.focus();
+});
+externalUrl.addEventListener("click", () => { externalLink.hidden = true; canvas.focus(); });
+
 async function loadLoader(url) {
   await new Promise((resolve, reject) => {
     const script = document.createElement("script");
