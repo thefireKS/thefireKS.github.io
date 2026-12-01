@@ -1,0 +1,8 @@
+B.A.M. launch screen assets
+
+station-sign.png: existing BAMStationSign.png from the B.A.M. game project
+(Assets/Art/UI/BAM/Sprites), used for the game's web launch screen.
+
+Oswald-Bold.ttf: Copyright 2016 The Oswald Project Authors.
+Distributed under SIL Open Font License 1.1; see Oswald-OFL.txt.
+Copied without modification from Assets/Art/UI/BAM/Fonts.
