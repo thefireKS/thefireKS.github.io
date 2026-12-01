@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve, join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assembleBamBuild } from "./assemble-bam-build.mjs";
 
 // Keep large Unity assets in Git-sized parts; Pages receives normal Unity files.
 const args = process.argv.slice(2);
@@ -15,7 +14,7 @@ if (args.length !== 1) {
 const source = resolve(args[0]);
 const build = join(source, "Build");
 const storage = fileURLToPath(new URL("../game-builds/bam/", import.meta.url));
-const destination = fileURLToPath(new URL("../public/games/bam/", import.meta.url));
+const generatedRoots = ["../public/games/bam/", "../public/bam/", "../dist/games/bam/"].map(path => fileURLToPath(new URL(path, import.meta.url)));
 const chunkBytes = 90 * 1024 * 1024;
 
 async function filesIn(directory) {
@@ -30,11 +29,15 @@ async function filesIn(directory) {
 
 try {
   const sourceBuild = await realpath(build);
-  const destinationBuild = await realpath(join(destination, "Build")).catch((error) => {
-    if (error.code === "ENOENT") return join(destination, "Build");
-    throw error;
-  });
-  if (sourceBuild === destinationBuild || sourceBuild.startsWith(destinationBuild + sep)) throw new Error("Source must be a separate Unity build, outside public/games/bam/Build.");
+  for (const directory of [storage, ...generatedRoots]) {
+    const generated = await realpath(directory).catch(error => {
+      if (error.code === "ENOENT") return directory;
+      throw error;
+    });
+    if (sourceBuild === generated || sourceBuild.startsWith(generated + sep)) {
+      throw new Error("Source must be a separate Unity export, outside the website's stored and generated builds.");
+    }
+  }
   const names = await readdir(build);
   function pick(pattern) {
     const matches = names.filter((name) => pattern.test(name));
@@ -95,8 +98,7 @@ try {
     await rm(storage, { recursive: true, force: true });
     await rename(staging, storage);
   } finally { await rm(staging, { recursive: true, force: true }); }
-  await assembleBamBuild();
-  console.log(`Imported ${files.length} files (${(bytes / 1024 / 1024).toFixed(1)} MiB). Page: /games/bam/`);
+  console.log(`Imported ${files.length} files (${(bytes / 1024 / 1024).toFixed(1)} MiB). Run pnpm build to publish /games/bam/`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -1,6 +1,6 @@
 # Project Card Customization
 
-The `/games` page renders generic projects, not only itch.io games. Project data
+The `/games` page renders projects from the local catalog. Project data
 is normalized in `src/api/projects.ts`. Each card is rendered by
 `src/components/project-card.astro`, which is only a dispatcher: it looks the
 project up in the renderer registry and falls back to the shared default card.
@@ -237,8 +237,16 @@ After adding or changing a card:
 4. Make sure long titles, dates, and platform pills do not overlap.
 5. Keep CSS scoped to the renderer, the card class, or `data-project-key`.
 
-## Known Limits
+## Local Covers
 
-itch.io cover art is only served at 315x250 — the larger resize variants 404.
-Any design that blows the cover up full-bleed will look soft. For those, add a
-local hero image under `public/` and keep the itch cover as the fallback.
+`src/data/games.json` is the maintained catalog, not an API cache. Builds never
+fetch data from itch.io. Keep existing project keys stable so card renderers and
+date overrides continue to match their records.
+
+`cover_url` points to a file under `public/images/game-covers/`. The original
+imported covers are 315x250 crops; use a larger local image for a large card.
+Original download URLs and file hashes are recorded in
+`src/data/game-cover-sources.json` for provenance only; that file is not loaded
+by the website. Links to the actual game pages remain external links.
+
+See `BUILDING.md` for the WebGL source, development server, and production output.

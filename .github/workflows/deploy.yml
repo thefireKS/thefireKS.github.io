@@ -39,11 +39,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Astro site
-        env:
-          # Unused on a normal build: getAllGames() serves the committed
-          # src/data/games.json cache. Only a fallback for a missing cache,
-          # when the build has to refetch from itch.io.
-          ITCH_IO_API_KEY: ${{ secrets.ITCH_IO_API_KEY }}
         run: pnpm run build
 
       - name: Add .nojekyll file

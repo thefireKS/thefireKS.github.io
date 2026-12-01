@@ -7,13 +7,9 @@
  * live counts, the newest thing in it, and thumbnails of real covers, real
  * emotes and real comic pages.
  *
- * Thumbnails come in two kinds. Remote itch.io covers are already served at
- * 315x250 and the pipeline would pass them through untouched, so they stay a
- * plain <img>. Everything local goes through <Image>, animated GIFs included:
- * sharp opens them with pages:-1 and re-encodes every frame, so the animation
- * survives the resize. That matters here — the comic cover is a 22 MB PNG and
- * the emote sheets are ~600 kB GIFs, none of which a front page should be
- * shipping whole to draw a 72px thumb.
+ * Public game covers are already sized for the web and stay plain <img>.
+ * Imported artwork goes through <Image>, including animated GIFs, so large
+ * comic covers and emote sheets are not shipped whole for a small thumbnail.
  */
 import type { CollectionEntry } from "astro:content";
 import type { ComicWithChapters } from "$api/comics";
@@ -28,7 +24,7 @@ interface Props {
 }
 
 type Thumb =
-  | { kind: "remote"; src: string; width: number; height: number }
+  | { kind: "public"; src: string; width: number; height: number }
   | { kind: "local"; image: ImageMetadata };
 
 /* Thumbnails render at 4.5rem tall; ask for twice that so they stay crisp. */
@@ -63,12 +59,12 @@ const latestGame = projects[0];
 const latestComic = comics[0];
 const latestChapter = latestComic?.latestChapter;
 
-/* itch.io serves its covers at a fixed 315x250 crop. */
+/* Game covers are local public assets; original crops are 315x250. */
 const gameThumbs: Thumb[] = projects
   .filter((project) => project.coverUrl)
   .slice(0, 4)
   .map((project) => ({
-    kind: "remote",
+    kind: "public",
     src: project.coverUrl as string,
     width: 315,
     height: 250,
@@ -153,7 +149,7 @@ const entries: MenuEntry[] = [
             {entry.thumbs.length > 0 ? (
               <span class="menu-strip" aria-hidden="true">
                 {entry.thumbs.map((thumb) =>
-                  thumb.kind === "remote" ? (
+                  thumb.kind === "public" ? (
                     <img
                       src={thumb.src}
                       alt=""

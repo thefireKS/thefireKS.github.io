@@ -3,9 +3,9 @@
   "type": "module",
   "packageManager": "pnpm@10.32.1",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "node scripts/assemble-bam-build.mjs && astro build",
+    "dev": "node scripts/assemble-bam-build.mjs --clean-public && astro dev",
+    "start": "node scripts/assemble-bam-build.mjs --clean-public && astro dev",
+    "build": "node scripts/assemble-bam-build.mjs --clean-public && astro build && node scripts/assemble-bam-build.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "import:bam": "node scripts/import-bam-build.mjs"
