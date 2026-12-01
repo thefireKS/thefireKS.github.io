@@ -109,6 +109,9 @@ carpet — give the project its own component.
 
 Existing renderers:
 
+- `bam.astro` — station colors, a replaceable cover image, and one description.
+  Its cover lives in `localProjects` as `coverUrl`; `releaseLabel` displays the season.
+
 - `maid-moving-boxes.astro` — kraft box, stencilled title, shipping manifest,
   download count as a quota stamp.
 - `stalopxasine.astro` — arcade cabinet, CRT screen, download count as hi-score,
@@ -185,20 +188,14 @@ users still see it.
 
 ## Ordering
 
-`/games` is reverse-chronological by default. `pinnedProjectKeys` in
-`src/api/projects.ts` holds projects at the top in the order it lists them:
+All projects are sorted by `publishedAt`, newest first, on both `/games` and
+the home page. There are no pinned projects. Undated projects come last.
 
-```ts
-const pinnedProjectKeys: string[] = ["itch:3891484", "itch:923128"];
-```
+For a seasonal release such as B.A.M., use the first day of the season as the
+sort key and `releaseLabel` for the public label (for example, `Autumn 2026`).
 
-Note the tension: the page reads as a dated timeline, and a pinned 2021 project
-sitting above a 2025 one contradicts that. Keep the list short, or the spine
-stops meaning anything.
-
-Everything else sorts on `publishedAt`, which itch.io reports as the date the
-page went up — not always the date the build shipped. `projectDateOverrides`
-corrects that where the two disagree:
+itch.io reports the date its page went up, which can differ from the actual
+release date. `projectDateOverrides` corrects that where needed:
 
 ```ts
 const projectDateOverrides: Record<string, string> = {

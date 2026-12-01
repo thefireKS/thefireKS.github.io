@@ -38,6 +38,8 @@ export interface Project {
   url: string;
   coverUrl?: string;
   publishedAt: Date | null;
+  /** Optional release period shown instead of an exact day. */
+  releaseLabel?: string;
   platforms: ProjectPlatform[];
   downloads?: number;
   links: ProjectLink[];
@@ -56,7 +58,20 @@ type LocalProject = Omit<
 };
 
 const localProjects: LocalProject[] = [
-  // Add non-itch.io projects here. Use a stable key like "local:project-slug".
+  {
+    key: "local:bam",
+    title: "B.A.M.",
+    description:
+      "Build the Baikal–Amur Mainline together: clear the taiga, prepare the ground and lay the rails in this local co-op game for two.",
+    url: "/games/bam/",
+    coverUrl: "/games/bam/assets/cover-placeholder.svg",
+    // The season start is the sort key; only releaseLabel is displayed on the card.
+    publishedAt: "2026-09-01T00:00:00Z",
+    releaseLabel: "Autumn 2026",
+    platforms: ["browser"],
+    sourceLabel: "Web build",
+    primaryLabel: "Play in browser",
+  },
 ];
 
 /**
@@ -88,13 +103,11 @@ const projectDateOverrides: Record<string, string> = {
   "itch:1731718": "2024-09-03 08:57:28",
 };
 
-/**
- * Projects held at the top of /games, in this order. Everything else follows in
- * reverse-chronological order.
- */
-const pinnedProjectKeys: string[] = ["itch:3891484", "itch:923128"];
-
 const projectCardProfiles: Record<string, ProjectCardProfile> = {
+  "local:bam": {
+    accent: "#a23129",
+    accentSecondary: "#f0ddab",
+  },
   // Projects with a bespoke renderer in src/components/project-cards/ only
   // need `accent` here, which the /games timeline uses for their marker.
   "itch:3891484": {
@@ -234,22 +247,6 @@ export function sortProjectsByPublishedDateDesc(
   });
 }
 
-/**
- * Pinned projects first, in the order `pinnedProjectKeys` lists them, then
- * everything else newest first.
- */
-export function sortProjectsForTimeline(projects: Project[]): Project[] {
-  const pinned = pinnedProjectKeys
-    .map((key) => projects.find((project) => project.key === key))
-    .filter((project): project is Project => project !== undefined);
-
-  const rest = projects.filter(
-    (project) => !pinnedProjectKeys.includes(project.key),
-  );
-
-  return [...pinned, ...sortProjectsByPublishedDateDesc(rest)];
-}
-
 export function formatProjectDate(date: Date): string {
   return new Intl.DateTimeFormat("en", {
     month: "short",
@@ -263,5 +260,5 @@ export async function getAllProjects(): Promise<Project[]> {
   const itchProjects = games ? games.games.map(normalizeItchGame) : [];
   const normalizedLocalProjects = localProjects.map(normalizeLocalProject);
 
-  return sortProjectsForTimeline([...itchProjects, ...normalizedLocalProjects]);
+  return sortProjectsByPublishedDateDesc([...itchProjects, ...normalizedLocalProjects]);
 }

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f0ddab"/>
+      <stop offset="1" stop-color="#d9bb8d"/>
+    </linearGradient>
+    <pattern id="paper" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0h5" stroke="#70502b" stroke-opacity=".06"/>
+    </pattern>
+    <path id="pine" d="M0 0l-16 29h7l-14 25h15l-16 26h20v12h8V80h20L8 54h15L9 29h7z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v360H0z"/>
+  <circle cx="482" cy="100" r="39" fill="#a23129" opacity=".8"/>
+  <path d="M0 251V190l76-52 72 51 84-87 95 92 88-56 106 75 62-54 57 42v50z" fill="#b3946f"/>
+  <path d="M0 256v-39l69-33 86 43 86-52 112 57 96-45 99 41 92-47v75z" fill="#93835e"/>
+  <path d="M0 245c136-18 205 20 323 3 133-19 232-11 317 0v112H0z" fill="#d5b987"/>
+  <g fill="#6b704b">
+    <use href="#pine" x="46" y="169"/>
+    <use href="#pine" x="108" y="152"/>
+    <use href="#pine" x="166" y="188"/>
+    <use href="#pine" x="533" y="155"/>
+    <use href="#pine" x="596" y="181"/>
+  </g>
+  <g stroke="#8a5d3b" stroke-width="10">
+    <path d="M294 254h52m-69 25h86m-112 32h137m-172 35h207"/>
+  </g>
+  <path d="M289 360l27-117m71 117l-58-117" stroke="#4c3a2a" stroke-width="7"/>
+  <path d="M0 0h640v360H0z" fill="url(#paper)"/>
+  <path d="M12 12h616v336H12z" fill="none" stroke="#7c241e" stroke-opacity=".3"/>
+</svg>

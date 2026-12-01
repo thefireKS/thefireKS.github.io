@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const source = fileURLToPath(new URL("../game-builds/bam/", import.meta.url));
-const destination = fileURLToPath(new URL("../public/bam/", import.meta.url));
+const destination = fileURLToPath(new URL("../public/games/bam/", import.meta.url));
 
 export async function assembleBamBuild() {
   const manifest = await readFile(join(source, "manifest.json"), "utf8").then(JSON.parse, (error) => {
@@ -41,6 +41,12 @@ export async function assembleBamBuild() {
       catch (error) { if (error.code !== "ENOENT") throw error; }
     }
     await writeFile(join(destination, "build.json"), JSON.stringify(manifest.config, null, 2) + "\n");
+    // Older publisher checkouts retain ignored generated files after git pulls.
+    // Remove only the previous assembler outputs; keep /bam/index.html as a redirect.
+    const legacy = fileURLToPath(new URL("../public/bam/", import.meta.url));
+    for (const name of ["Build", "StreamingAssets", "build.json"]) {
+      await rm(join(legacy, name), { recursive: true, force: true });
+    }
     console.log(`BAM: assembled ${manifest.files.length} assets; SHA-256 verified.`);
   } finally { await rm(staging, { recursive: true, force: true }); }
 }

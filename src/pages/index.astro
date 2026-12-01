@@ -7,7 +7,7 @@
  */
 import { getCollection } from "astro:content";
 import { getComicsIndex } from "$api/comics";
-import { getAllProjects, sortProjectsByPublishedDateDesc } from "$api/projects";
+import { getAllProjects } from "$api/projects";
 import BaseLayout from "$components/layouts/base-layout.astro";
 import HomeMainMenu from "$components/home-main-menu.astro";
 import HomeTitlePlate from "$components/home-title-plate.astro";
@@ -17,9 +17,6 @@ const [projects, comics, arts] = await Promise.all([
   getComicsIndex(),
   getCollection("arts"),
 ]);
-
-/* /games pins a couple of projects to the top; the menu wants them by date. */
-const projectsByDate = sortProjectsByPublishedDateDesc(projects);
 
 const artworkCount = arts.reduce((sum, art) => sum + art.data.images.length, 0);
 const chapterCount = comics.reduce(
@@ -35,5 +32,5 @@ const chapterCount = comics.reduce(
     chapterCount={chapterCount}
   />
 
-  <HomeMainMenu projects={projectsByDate} arts={arts} comics={comics} />
+  <HomeMainMenu projects={projects} arts={arts} comics={comics} />
 </BaseLayout>

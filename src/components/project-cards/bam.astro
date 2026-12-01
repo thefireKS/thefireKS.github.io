@@ -1,0 +1,69 @@
+---
+import type { Project } from "$api/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<a
+  id="bam"
+  href={project.url}
+  class="project-card bam-card"
+  data-project-key={project.key}
+>
+  <figure class="bam-cover">
+    <img src={project.coverUrl} alt="" width="640" height="360" loading="lazy" />
+  </figure>
+  <div class="bam-copy">
+    <div class="bam-heading">
+      <h4>{project.title}</h4>
+      {project.releaseLabel && <span class="bam-date">{project.releaseLabel}</span>}
+    </div>
+    <p>{project.description}</p>
+  </div>
+</a>
+
+<style>
+  @font-face {
+    font-family: "BAM Oswald";
+    src: url("/games/bam/assets/Oswald-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+  }
+  .bam-card {
+    --project-card-accent: #a23129;
+    display: grid;
+    gap: 1.25rem;
+    overflow: hidden;
+    scroll-margin-top: 5.5rem;
+    border: 1px solid #a23129;
+    border-radius: 2px;
+    padding: 1.25rem;
+    background:
+      radial-gradient(ellipse at 30% 20%, #fff8df88, transparent 80%),
+      repeating-linear-gradient(0deg, #70502b06 0 1px, transparent 1px 4px),
+      #f0ddab;
+    color: #3d2920;
+    box-shadow: inset 0 0 0 5px #f0ddab, inset 0 0 0 6px #a231295c, 0 4px 0 #7c241e;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .bam-card:hover, .bam-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 5px #f0ddab, inset 0 0 0 6px #a231295c, 0 7px 0 #7c241e;
+  }
+  .bam-cover { margin: 0; overflow: hidden; border: 1px solid #a2312966; background: #d9bb8d; }
+  .bam-cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 220ms ease; }
+  .bam-card:hover .bam-cover img { transform: scale(1.025); }
+  .bam-copy { min-width: 0; align-self: center; padding: 0 .25rem .25rem; }
+  .bam-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; padding-bottom: .7rem; border-bottom: 1px solid #a231293d; }
+  .bam-heading h4 { margin: 0; color: #7c241e; font: 700 2.4rem/1.1 "BAM Oswald", sans-serif; letter-spacing: .03em; }
+  .bam-date { color: #7c241e; font: 700 1rem/1.4 "BAM Oswald", sans-serif; }
+  .bam-copy p { margin: .8rem 0 0; font: 1rem/1.65 system-ui, sans-serif; }
+  @media (min-width: 768px) {
+    .bam-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.5rem; padding: 1.5rem; }
+  }
+</style>

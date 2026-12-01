@@ -15,7 +15,7 @@ if (args.length !== 1) {
 const source = resolve(args[0]);
 const build = join(source, "Build");
 const storage = fileURLToPath(new URL("../game-builds/bam/", import.meta.url));
-const destination = fileURLToPath(new URL("../public/bam/", import.meta.url));
+const destination = fileURLToPath(new URL("../public/games/bam/", import.meta.url));
 const chunkBytes = 90 * 1024 * 1024;
 
 async function filesIn(directory) {
@@ -34,7 +34,7 @@ try {
     if (error.code === "ENOENT") return join(destination, "Build");
     throw error;
   });
-  if (sourceBuild === destinationBuild || sourceBuild.startsWith(destinationBuild + sep)) throw new Error("Source must be a separate Unity build, outside public/bam/Build.");
+  if (sourceBuild === destinationBuild || sourceBuild.startsWith(destinationBuild + sep)) throw new Error("Source must be a separate Unity build, outside public/games/bam/Build.");
   const names = await readdir(build);
   function pick(pattern) {
     const matches = names.filter((name) => pattern.test(name));
@@ -96,7 +96,7 @@ try {
     await rename(staging, storage);
   } finally { await rm(staging, { recursive: true, force: true }); }
   await assembleBamBuild();
-  console.log(`Imported ${files.length} files (${(bytes / 1024 / 1024).toFixed(1)} MiB). Page: /bam/`);
+  console.log(`Imported ${files.length} files (${(bytes / 1024 / 1024).toFixed(1)} MiB). Page: /games/bam/`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
