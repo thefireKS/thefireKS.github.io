@@ -14,7 +14,19 @@ need an itch.io API key or requests to img.itch.zone.
 Replace the appropriate local file or update its catalog path to change a cover.
 Links to itch.io game pages remain ordinary links.
 
-## One stored WebGL build
+## STALOPXASINE CARTRIDGE
+
+`/games/cartridge/` serves a standalone Godot release. The page lives in
+`src/pages/games/cartridge.astro` and the only stored runtime is in
+`public/games/cartridge/`. The game has no catalog entry or update hook.
+
+For a manual refresh, run `python3 tools/research_web/build.py --without-lab`
+in StalopxasineRemaster with Godot 4.6.2 and its Web templates. Copy
+`index.js`, `index.wasm`, `index.pck`, `index.audio*.js` and `index.icon.png`
+from `build/web-no-lab/` into `public/games/cartridge/`. Astro supplies the
+HTML and reads the file sizes for the loading bar during `pnpm build`.
+
+## B.A.M. WebGL build
 
 `game-builds/bam/` is the single stored game payload. Its manifest records file
 sizes, hashes, and the source game commit. Large files can be stored in parts.
