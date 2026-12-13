@@ -64,7 +64,7 @@ const localProjects: LocalProject[] = [
     description:
       "Build the Baikal–Amur Mainline together: clear the taiga, prepare the ground and lay the rails in this local co-op game for two.",
     url: "/games/bam/",
-    coverUrl: "/games/bam/assets/cover-placeholder.svg",
+    coverUrl: "/images/game-covers/bam.png",
     // The season start is the sort key; only releaseLabel is displayed on the card.
     publishedAt: "2026-09-01T00:00:00Z",
     releaseLabel: "Autumn 2026",

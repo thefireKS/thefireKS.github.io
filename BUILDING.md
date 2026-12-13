@@ -9,7 +9,8 @@ need an itch.io API key or requests to img.itch.zone.
 - `public/images/game-covers/` holds the 12 imported covers.
 - `src/data/game-cover-sources.json` records original URLs and local SHA-256
   hashes. It is provenance, not a network dependency.
-- B.A.M.'s separate placeholder is selected by `coverUrl` in `src/api/projects.ts`.
+- B.A.M. uses `public/images/game-covers/bam.png` (630 × 500), selected by
+  `coverUrl` in `src/api/projects.ts`. The logo is part of the image.
 
 Replace the appropriate local file or update its catalog path to change a cover.
 Links to itch.io game pages remain ordinary links.
