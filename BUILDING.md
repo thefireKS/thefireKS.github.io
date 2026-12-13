@@ -16,15 +16,33 @@ Links to itch.io game pages remain ordinary links.
 
 ## STALOPXASINE CARTRIDGE
 
-`/games/cartridge/` serves a standalone Godot release. The page lives in
-`src/pages/games/cartridge.astro` and the only stored runtime is in
-`public/games/cartridge/`. The game has no catalog entry or update hook.
+The static release in `public/games/cartridge/` includes the opt-in research
+lab. The normal games and practice mode produce no new research uploads.
+Previously approved records remain queued in IndexedDB until acknowledged.
+The browser posts only to the public collector configured in `index.html`.
+Keep the private Labs read key out of the website.
 
-For a manual refresh, run `python3 tools/research_web/build.py --without-lab`
-in StalopxasineRemaster with Godot 4.6.2 and its Web templates. Copy
-`index.js`, `index.wasm`, `index.pck`, `index.audio*.js` and `index.icon.png`
-from `build/web-no-lab/` into `public/games/cartridge/`. Astro supplies the
-HTML and reads the file sizes for the loading bar during `pnpm build`.
+For a manual refresh, use Godot 4.6.2 with Web templates in StalopxasineRemaster.
+
+```sh
+python3 tools/research_web/build.py --receiver https://node1-probook.tail77a458.ts.net:10000/api/records --timeout 240
+```
+
+Use the regular `build/web` release. The technical preset produces synthetic
+trials and `--without-lab` removes the entire recording path. Preserve the site
+fullscreen handler, progress and restart controls when merging the new HTML.
+After any shell edits, run `stamp` from `tools/research_web/build_identity.py`
+on the export directory with its original top-level runtime files.
+
+```sh
+PYTHONPATH=tools/research_web python3 -c 'from build_identity import stamp; print(stamp("build/web")["bundle"])'
+```
+
+Copy `index.html`, `research-build.json` and the printed bundle directory
+together. Leave earlier versioned directories available to open tabs.
+Verify the consent choices and delivery status on the published origin.
+Local preview hosts are outside the collector's CORS allowlist.
+The game has no site catalog entry or automatic update hook.
 
 ## B.A.M. WebGL build
 

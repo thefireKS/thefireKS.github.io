@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "build_id": "web-sha256:dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d",
+  "bundle": "dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d",
+  "hash_basis": "runtime files; index.html normalized without build argument and bundle prefix",
+  "files": {
+    "delivery.js": "54cc21a1efebe995b875a84e3de1c23aabe24304f5eaae7e218e3cf27755200f",
+    "index.apple-touch-icon.png": "4690ca559c70b5f1cd632c3ca9219b59ff60c462a6f176534a3dab3d7ba81349",
+    "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+    "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+    "index.html": "3f99ceeec5c7c57e059595fd577ccbde242c6c2186346dd6206b8c0d93901a07",
+    "index.icon.png": "7a90692c0e232121f6964e16f745076c6da1272b0b9fa26d19f842e67c2be9ff",
+    "index.js": "e3f56ee40e6f84371053db06692cfac15e2c8659547b11c6b2dfa1996dabd981",
+    "index.pck": "21361209a84be7ff4bbf0bc0ec1f4208a229f72e08b24a18543e8c7365bbe01f",
+    "index.png": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+    "index.wasm": "cca8bc7c462d348aaa3f318aecf3281d99bf219e182256412711b24f0d086d80"
+  }
+}

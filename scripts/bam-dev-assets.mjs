@@ -20,13 +20,14 @@ export function bamDevAssets() {
           url = new URL(request.url, "http://localhost");
           pathname = decodeURIComponent(url.pathname);
         } catch { return next(); }
-        if (pathname === "/games/bam" || pathname === "/bam") {
+        if (pathname === "/games/bam" || pathname === "/bam" || pathname === "/games/cartridge") {
           response.writeHead(308, { Location: pathname + "/" + url.search });
           return response.end();
         }
         // Astro's dev server does not resolve public directory index pages.
-        if (/^\/(?:games\/)?bam\/(?:index\.html)?$/.test(pathname)) {
-          const page = pathname.startsWith("/games/") ? "games/bam" : "bam";
+        const gamePage = pathname.match(/^\/(bam|games\/bam|games\/cartridge)\/(?:index\.html)?$/);
+        if (gamePage) {
+          const page = gamePage[1];
           const source = fileURLToPath(new URL(`../public/${page}/index.html`, import.meta.url));
           void readFile(source).then(body => {
             response.writeHead(200, {

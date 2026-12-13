@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STALOPXASINE CARTRIDGE</title>
+<base href="/games/cartridge/">
+<style>html,body{margin:0;background:#101018;color:#eee;font:16px sans-serif;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}#status:not([hidden]){position:fixed;inset:0;display:grid;place-items:center}progress{accent-color:#ffca65;height:8px}a{color:inherit}canvas:focus{outline:none}#delivery-status{position:absolute;bottom:0;right:0;padding:6px 10px;background:#101018e8;font-size:12px;pointer-events:none;max-width:70%}</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index.icon.png" />
+<link rel="apple-touch-icon" href="dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="STALOPXASINE CARTRIDGE"></canvas><div id="status" role="status"><progress aria-label="Загрузка"></progress></div>
+<div id="delivery-status" role="status" hidden></div>
+<script id="research-delivery-config" type="application/json">{"endpoint":"https://node1-probook.tail77a458.ts.net:10000/api/records","technical_local_http":false}</script>
+<script src="dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/delivery.js"></script>
+<script src="dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index.js"></script>
+<script>
+
+setInterval(async () => {
+ const label = document.getElementById('delivery-status');
+ try {
+  const state = await ResearchDelivery.status();
+  label.hidden = !state.active && !state.pending && !state.committed && !state.failure;
+  label.textContent = state.configurationFailed ? 'Не настроена доставка данных. Сообщи автору теста.' : state.storageFailed ? 'Хранилище браузера недоступно. Запись исследования остановлена.' : state.failure ? 'Доставка ожидает подключения. Записей на устройстве: ' + state.pending :
+   state.pending ? 'Отправка данных. Осталось записей: ' + state.pending :
+   state.active ? (state.committed ? 'Запись идёт. Отправленные данные подтверждены сервером.' : 'Запись идёт. Ожидается первая отправка.') : 'Данные приняты сервером.';
+ } catch (_) {
+  label.hidden = false;
+  label.textContent = 'Хранилище браузера недоступно. Сбор исследования требует доступного хранилища.';
+ }
+}, 1000);
+
+(() => {
+  const canvas = document.getElementById("canvas");
+  const status = document.getElementById("status");
+  const progress = status.querySelector("progress");
+
+  // Use the first game interaction so no separate launch screen is needed.
+  function enterFullscreen(event) {
+    if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+    canvas.removeEventListener("click", enterFullscreen);
+    canvas.removeEventListener("keydown", enterFullscreen);
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => canvas.focus());
+    }
+  }
+
+  async function start() {
+    const missing = Engine.getMissingFeatures({ threads: false });
+    if (missing.length) throw new Error(missing.join("\n"));
+
+    const engine = new Engine({"args":["--","--research-build-id=web-sha256:dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d"],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index","experimentalVK":false,"fileSizes":{"dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index.pck":7500608,"dfe33a541e4524d9c2a3a27bb53c688e2fdefa4330ffc3ebdc264e6e3fcabe0d/index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+    await engine.startGame({
+      canvas,
+      onProgress(loaded, total) {
+        if (total) progress.value = loaded / total;
+      },
+      onExit() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        const restart = document.createElement("a");
+        restart.href = location.href;
+        restart.textContent = "Играть снова";
+        status.replaceChildren(restart);
+        status.hidden = false;
+        restart.focus();
+      },
+    });
+    window.researchEngineStarted = true;
+    status.hidden = true;
+    canvas.focus();
+    canvas.addEventListener("click", enterFullscreen);
+    canvas.addEventListener("keydown", enterFullscreen);
+  }
+
+  start().catch((error) => {
+    status.textContent = "Не удалось запустить игру. " + error.message;
+  });
+})();
+</script>
+</body>
+</html>
