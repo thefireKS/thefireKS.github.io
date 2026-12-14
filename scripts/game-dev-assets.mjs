@@ -1,16 +1,18 @@
 import { createReadStream } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { bamSource, readBamManifest } from "./bam-build-source.mjs";
 
-// Serve the one stored build during development, including split files.
+import { cartridgeAssets, cartridgeSource } from "./cartridge-build-source.mjs";
+
+// Serve stored builds directly during development, including split Unity files.
 // Production gets its own temporary output in dist after Astro finishes.
-export function bamDevAssets() {
+export function gameDevAssets() {
   return {
-    name: "bam-dev-assets",
+    name: "game-dev-assets",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
@@ -39,12 +41,19 @@ export function bamDevAssets() {
           }).catch(next);
           return;
         }
-        const prefix = "/games/bam/";
-        if (!pathname.startsWith(prefix)) return next();
-        const relative = pathname.slice(prefix.length);
-        if (relative !== "build.json" && !/^(Build|StreamingAssets)\//.test(relative)) return next();
+        const asset = pathname.match(/^\/games\/(bam|cartridge)\/(.+)$/);
+        if (!asset) return next();
+        const [, game, relative] = asset;
 
         void (async () => {
+          if (game === "cartridge") {
+            const { paths } = await cartridgeAssets();
+            if (!paths.has(relative)) return next();
+            const file = join(cartridgeSource, relative);
+            const { size } = await stat(file);
+            return serve([file], size);
+          }
+          if (relative !== "build.json" && !/^(Build|StreamingAssets)\//.test(relative)) return next();
           const manifest = await readBamManifest();
           if (!manifest) return next();
           response.setHeader("Cache-Control", "no-store");
@@ -56,21 +65,28 @@ export function bamDevAssets() {
           }
           const entry = manifest.files.find(file => file.path === relative);
           if (!entry) return next();
-          const type = relative.endsWith(".js") ? "application/javascript"
-            : relative.endsWith(".wasm") ? "application/wasm"
-            : relative.endsWith(".txt") ? "text/plain; charset=utf-8" : "application/octet-stream";
-          response.setHeader("Content-Type", type);
-          response.setHeader("Content-Length", entry.size);
-          if (request.method === "HEAD") return response.end();
-          async function* chunks() {
-            for (const part of entry.parts) yield* createReadStream(join(bamSource, part));
-          }
-          await pipeline(Readable.from(chunks()), response);
+          return serve(entry.parts.map(part => join(bamSource, part)), entry.size);
         })().catch(error => {
           if (response.destroyed) return;
           if (response.headersSent) response.destroy(error);
           else next(error);
         });
+
+        async function serve(parts, size) {
+          const type = relative.endsWith(".js") ? "application/javascript"
+            : relative.endsWith(".wasm") ? "application/wasm"
+            : relative.endsWith(".png") ? "image/png"
+            : relative.endsWith(".json") ? "application/json; charset=utf-8"
+            : relative.endsWith(".txt") ? "text/plain; charset=utf-8" : "application/octet-stream";
+          response.setHeader("Cache-Control", "no-store");
+          response.setHeader("Content-Type", type);
+          response.setHeader("Content-Length", size);
+          if (request.method === "HEAD") return response.end();
+          async function* chunks() {
+            for (const part of parts) yield* createReadStream(part);
+          }
+          await pipeline(Readable.from(chunks()), response);
+        }
       });
     },
   };

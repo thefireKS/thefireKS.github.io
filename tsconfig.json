@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", "public/games/cartridge/*/index.js"],
+  "exclude": ["dist", "game-builds"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

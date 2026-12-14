@@ -15,9 +15,19 @@ need an itch.io API key or requests to img.itch.zone.
 Replace the appropriate local file or update its catalog path to change a cover.
 Links to itch.io game pages remain ordinary links.
 
+## Game releases
+
+Keep launch pages and site artwork in `public/games/<slug>/` and exported game
+files in `game-builds/<slug>/`. Both directories are tracked. Never put runtime
+files in `public` or edit `dist` by hand.
+
+- `pnpm dev` serves the stored exports at `/games/<slug>/` alongside their pages.
+- `pnpm build` runs Astro, then assembles both exports into `dist/games/`.
+- `pnpm preview` serves the last completed build. Rebuild after changing an export.
+
 ## STALOPXASINE CARTRIDGE
 
-The static release in `public/games/cartridge/` includes the opt-in research
+The static release at `/games/cartridge/` includes the opt-in research
 lab. The normal games and practice mode produce no new research uploads.
 Previously approved records remain queued in IndexedDB until acknowledged.
 The browser posts only to the public collector configured in `index.html`.
@@ -39,8 +49,17 @@ on the export directory with its original top-level runtime files.
 PYTHONPATH=tools/research_web python3 -c 'from build_identity import stamp; print(stamp("build/web")["bundle"])'
 ```
 
-Copy `index.html`, `research-build.json` and the printed bundle directory
-together. Leave earlier versioned directories available to open tabs.
+Update these paths together from the same stamped export.
+
+- Replace the contents of `game-builds/cartridge/` with `research-build.json`
+  and the files **inside** the printed bundle directory. Keep a single flat
+  export. Previous releases are available in Git.
+- Copy `index.html` to `public/games/cartridge/` and strip the printed
+  `<bundle>/` prefix from all asset URLs and engine paths. Keep the
+  `--research-build-id=web-sha256:<bundle>` argument intact.
+- Run `pnpm build` to verify the page references and runtime hashes.
+  Tabs opened before a deployment may need a refresh.
+
 Verify the consent choices and delivery status on the published origin.
 Local preview hosts are outside the collector's CORS allowlist.
 The game has no site catalog entry or automatic update hook.

@@ -5,6 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bamSource, readBamManifest } from "./bam-build-source.mjs";
 
+import { assembleCartridgeBuild } from "./cartridge-build-source.mjs";
+
 const destination = fileURLToPath(new URL("../dist/games/bam/", import.meta.url));
 
 export async function cleanPublicBamBuilds() {
@@ -51,7 +53,10 @@ export async function assembleBamBuild() {
 
 if (process.argv[1] && await realpath(resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length && (args.length !== 1 || args[0] !== "--clean-public")) throw new Error("Usage: node scripts/assemble-bam-build.mjs [--clean-public]");
+  if (args.length && (args.length !== 1 || args[0] !== "--clean-public")) throw new Error("Usage: node scripts/assemble-game-builds.mjs [--clean-public]");
   await cleanPublicBamBuilds();
-  if (!args.length) await assembleBamBuild();
+  if (!args.length) {
+    await assembleBamBuild();
+    await assembleCartridgeBuild(fileURLToPath(new URL("../dist/games/cartridge/", import.meta.url)));
+  }
 }
