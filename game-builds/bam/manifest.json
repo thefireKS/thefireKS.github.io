@@ -1,28 +1,28 @@
 {
   "config": {
-    "sourceCommit": "c6574c05a367e46c988542b4967cf13b3d7b396e",
-    "loaderUrl": "./Build/WebGL.loader.js?v=c6574c05a367-mxp1fpkx",
-    "dataUrl": "./Build/WebGL.data.unityweb?v=c6574c05a367-mxp1fpkx",
-    "frameworkUrl": "./Build/WebGL.framework.js.unityweb?v=c6574c05a367-mxp1fpkx",
-    "codeUrl": "./Build/WebGL.wasm.unityweb?v=c6574c05a367-mxp1fpkx",
+    "sourceCommit": "39636acb9003918bc150b2b85508d42357bc23bc",
+    "loaderUrl": "./Build/WebGL.loader.js?v=39636acb9003-mxpazkw9",
+    "dataUrl": "./Build/WebGL.data.unityweb?v=39636acb9003-mxpazkw9",
+    "frameworkUrl": "./Build/WebGL.framework.js.unityweb?v=39636acb9003-mxpazkw9",
+    "codeUrl": "./Build/WebGL.wasm.unityweb?v=39636acb9003-mxpazkw9",
     "streamingAssetsUrl": "./StreamingAssets",
     "companyName": "halfwaypixel",
     "productName": "BAM",
-    "productVersion": "c6574c05a367-mxp1fpkx"
+    "productVersion": "39636acb9003-mxpazkw9"
   },
   "files": [
     {
       "path": "Build/WebGL.data.unityweb",
-      "size": 73469806,
-      "sha256": "c86fc9810ee404a97d280dc3560cfd5cd0734e6b1ea84f9ad7069edb52e3dec5",
+      "size": 73681663,
+      "sha256": "adb780c6c30ecf7197a87bd6c39d94a597c0bf566c361716076d7aee942e0527",
       "parts": [
         "Build/WebGL.data.unityweb"
       ]
     },
     {
       "path": "Build/WebGL.framework.js.unityweb",
-      "size": 94502,
-      "sha256": "2fe39767628066b1b612ee994e0a7a9365b3afa2cfb47e37b094717da8beff0b",
+      "size": 94472,
+      "sha256": "8fde9c25f81528a244da0385456d3a666e3e8157b9515ae0a95b890ee07dc832",
       "parts": [
         "Build/WebGL.framework.js.unityweb"
       ]
@@ -30,15 +30,15 @@
     {
       "path": "Build/WebGL.loader.js",
       "size": 47866,
-      "sha256": "01331b7d051a7e6902d22807019b883c930253195ef4975db6f0bfa0ae51af9e",
+      "sha256": "7f134782e53e7a5d41d62d2880e6eb0e919e95e41d384c523d7087f8ff73a208",
       "parts": [
         "Build/WebGL.loader.js"
       ]
     },
     {
       "path": "Build/WebGL.wasm.unityweb",
-      "size": 16460375,
-      "sha256": "673a1ebe6dea22e5dfc159e209225b27486d606240ae1f08e392803c4461a698",
+      "size": 16445264,
+      "sha256": "18490a09ac5d8f9ebf5626a6ffc89e41a15a1e5998de0f8814a4bb2572b60a24",
       "parts": [
         "Build/WebGL.wasm.unityweb"
       ]
@@ -150,14 +150,14 @@
     {
       "path": "StreamingAssets/aa/settings.json",
       "size": 850,
-      "sha256": "28c2475a5d583f01d22c8891c4344f1e29e29f522dda909a8096d850a133713d",
+      "sha256": "28adc6d6128e02ff99c313306d45684c84138c6cf170d9cd4a544e0f2f4ccb94",
       "parts": [
         "StreamingAssets/aa/settings.json"
       ]
     }
   ],
   "source": {
-    "commit": "c6574c05a367e46c988542b4967cf13b3d7b396e",
-    "builtAt": "2026-12-15T18:31:32.523Z"
+    "commit": "39636acb9003918bc150b2b85508d42357bc23bc",
+    "builtAt": "2026-12-15T22:58:56.525Z"
   }
 }
