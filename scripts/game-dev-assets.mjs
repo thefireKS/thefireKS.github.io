@@ -73,7 +73,8 @@ export function gameDevAssets() {
         });
 
         async function serve(parts, size) {
-          const type = relative.endsWith(".js") ? "application/javascript"
+          const type = relative.endsWith(".html") ? "text/html; charset=utf-8"
+            : relative.endsWith(".js") ? "application/javascript"
             : relative.endsWith(".wasm") ? "application/wasm"
             : relative.endsWith(".png") ? "image/png"
             : relative.endsWith(".json") ? "application/json; charset=utf-8"

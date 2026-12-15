@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Б.А.М. — геймпад</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #241a17;
+      --paper: #f2e3bf;
+      --yellow: #ffd14d;
+      --red: #b81f1a;
+      --gutter: clamp(8px, 2vmin, 24px);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--paper);
+      font: 16px system-ui, sans-serif;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    main, .players, .player { display: grid; min-inline-size: 0; }
+    main {
+      position: fixed;
+      inset: 0 auto auto 0;
+      inline-size: 100vw;
+      block-size: 100dvh;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: var(--gutter);
+      padding: max(var(--gutter), env(safe-area-inset-top))
+               max(var(--gutter), env(safe-area-inset-right))
+               max(var(--gutter), env(safe-area-inset-bottom))
+               max(var(--gutter), env(safe-area-inset-left));
+      border-block-end: clamp(4px, 1.5vmin, 12px) solid var(--red);
+      transform-origin: top left;
+    }
+    [hidden] { display: none !important; }
+    main, .players, .player, .controls { min-block-size: 0; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .toolbar { display: flex; gap: 8px; flex-shrink: 0; }
+    #status { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 650; }
+    #status::before { content: ""; inline-size: 8px; block-size: 8px; background: #b99077; flex: none; }
+    #status[data-connected]::before { background: var(--yellow); }
+    .players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+    .player {
+      grid-template-rows: auto minmax(0, 1fr);
+      border: 2px solid var(--accent);
+      background: var(--panel);
+    }
+    .red { --accent: #b81f1a; --panel: #3d201b; --ring: #f08770; }
+    .blue { --accent: #265d98; --panel: #202d3d; --ring: #85b8ee; }
+    h2 {
+      margin: 0;
+      padding: 5px clamp(8px, 3vw, 24px);
+      background: var(--accent);
+      color: #fff3d7;
+      font-size: clamp(15px, 4vmin, 27px);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .controls {
+      display: grid;
+      container-type: size;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      justify-items: center;
+      gap: var(--gutter);
+      padding: var(--gutter);
+    }
+    .direction-pad {
+      width: min(100%, 100cqh, 20rem);
+      aspect-ratio: 1;
+    }
+    .stick {
+      position: relative;
+      border: 2px solid var(--ring);
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, #0000 0 22%, #fff1 23% 24%, #0000 25% 44%),
+                  radial-gradient(circle at center, var(--panel), #171312);
+      box-shadow: inset 0 0 0 5px var(--panel);
+      cursor: grab;
+    }
+    .stick[data-held] { cursor: grabbing; }
+    .stick::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border: 1px dashed var(--ring);
+      border-radius: 50%;
+      opacity: .45;
+      pointer-events: none;
+    }
+    .thumb {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 40%;
+      aspect-ratio: 1;
+      border: 3px solid var(--ring);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: inset 0 -5px #0004, 0 3px 9px #0008;
+      transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px));
+      pointer-events: none;
+    }
+    .stick[data-held] .thumb { border-color: var(--paper); }
+    .dpad { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+    .dpad span {
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ring);
+      background: var(--accent);
+      color: var(--paper);
+      font-size: clamp(18px, 6vmin, 36px);
+      pointer-events: none;
+    }
+    .dpad [data-y="1"] { grid-area: 1 / 2; }
+    .dpad [data-x="-1"] { grid-area: 2 / 1; }
+    .dpad [data-x="1"] { grid-area: 2 / 3; }
+    .dpad [data-y="-1"] { grid-area: 3 / 2; }
+    .dpad .center { grid-area: 2 / 2; border: none; background: var(--panel); }
+    .dpad [data-held] { background: var(--yellow); color: var(--ink); }
+    .player:last-child .direction-pad { grid-column: 2; grid-row: 1; }
+    .player:last-child .action { grid-column: 1; grid-row: 1; }
+    .player:last-child h2 { text-align: right; }
+    button, .direction-pad { touch-action: none; -webkit-tap-highlight-color: transparent; }
+    button, select {
+      min-block-size: 40px;
+      border: 1px solid #ad937d;
+      border-radius: 0;
+      padding: 5px 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 800 .9rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button[data-held] { background: var(--yellow); }
+    button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+    .action {
+      width: min(100%, 16rem);
+      min-block-size: clamp(48px, 19vmin, 120px);
+      border: 2px solid var(--paper);
+      box-shadow: 0 5px 0 var(--accent), 0 8px 14px #0004;
+      font-size: clamp(13px, 4.5vmin, 25px);
+      text-transform: uppercase;
+      letter-spacing: .035em;
+    }
+    @media (orientation: portrait) {
+      main {
+        inline-size: 100dvh;
+        block-size: 100vw;
+        transform: translateX(100vw) rotate(90deg);
+        padding: max(var(--gutter), env(safe-area-inset-right))
+                 max(var(--gutter), env(safe-area-inset-bottom))
+                 max(var(--gutter), env(safe-area-inset-left))
+                 max(var(--gutter), env(safe-area-inset-top));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p id="status" role="status" data-i18n="connecting">Подключение…</p>
+      <div class="toolbar">
+        <select id="control-mode" aria-label="Способ управления направлением">
+          <option value="stick" data-i18n="sticks">Джойстики</option>
+          <option value="dpad" data-i18n="dpads">Крестовины</option>
+        </select>
+        <button id="fullscreen" type="button" hidden data-enter="На весь экран" data-exit="Свернуть">На весь экран</button>
+        <button type="button" data-button="2" data-i18n="pause">Пауза</button>
+      </div>
+    </header>
+    <div class="players">
+      <section class="player blue" aria-labelledby="player-one">
+        <h2 id="player-one" data-i18n="playerOne">Игрок 1</h2>
+        <div class="controls">
+          <div class="direction-pad stick" data-stick role="group" aria-label="Джойстик игрока 1"><span class="thumb"></span></div>
+          <div class="direction-pad dpad" data-dpad data-deadzone="0.2" role="group" aria-label="Крестовина игрока 1" hidden>
+            <span data-y="1" aria-hidden="true">▲</span><span data-x="-1" aria-hidden="true">◀</span>
+            <span class="center" aria-hidden="true"></span>
+            <span data-x="1" aria-hidden="true">▶</span><span data-y="-1" aria-hidden="true">▼</span>
+          </div>
+          <button class="action" type="button" data-button="0" data-i18n="action" aria-label="Действие игрока 1">Действие</button>
+        </div>
+      </section>
+      <section class="player red" aria-labelledby="player-two">
+        <h2 id="player-two" data-i18n="playerTwo">Игрок 2</h2>
+        <div class="controls">
+          <div class="direction-pad stick" data-stick role="group" aria-label="Джойстик игрока 2"><span class="thumb"></span></div>
+          <div class="direction-pad dpad" data-dpad data-deadzone="0.2" role="group" aria-label="Крестовина игрока 2" hidden>
+            <span data-y="1" aria-hidden="true">▲</span><span data-x="-1" aria-hidden="true">◀</span>
+            <span class="center" aria-hidden="true"></span>
+            <span data-x="1" aria-hidden="true">▶</span><span data-y="-1" aria-hidden="true">▼</span>
+          </div>
+          <button class="action" type="button" data-button="1" data-i18n="action" aria-label="Действие игрока 2">Действие</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="client.js"></script>
+  <script>
+    // Localized values are supplied from the game's standard UI String Table.
+    const languageData = {"defaultLocale":"ru","locales":[{"code":"ru","entries":[{"key":"title","value":"Б.А.М. — геймпад"},{"key":"connecting","value":"Подключение…"},{"key":"connected","value":"Подключено"},{"key":"busy","value":"Пульт открыт в другой вкладке"},{"key":"disconnected","value":"Связь потеряна"},{"key":"controlMode","value":"Способ управления направлением"},{"key":"sticks","value":"Джойстики"},{"key":"dpads","value":"Крестовины"},{"key":"enterFullscreen","value":"На весь экран"},{"key":"exitFullscreen","value":"Свернуть"},{"key":"pause","value":"Пауза"},{"key":"playerOne","value":"Игрок 1"},{"key":"playerTwo","value":"Игрок 2"},{"key":"action","value":"Действие"},{"key":"stickOne","value":"Джойстик игрока 1"},{"key":"stickTwo","value":"Джойстик игрока 2"},{"key":"dpadOne","value":"Крестовина игрока 1"},{"key":"dpadTwo","value":"Крестовина игрока 2"},{"key":"actionOne","value":"Действие игрока 1"},{"key":"actionTwo","value":"Действие игрока 2"},{"key":"reconnecting","value":"Восстанавливаю связь…"},{"key":"rescan","value":"Сканируйте новый QR"},{"key":"network","value":"Нет связи с сервисом"},{"key":"directFailed","value":"Проверьте Wi-Fi и VPN"},{"key":"unsupported","value":"WebRTC недоступен"},{"key":"pairing","value":"Соединяюсь с игрой…"},{"key":"background","value":"Откройте пульт"},{"key":"reconnectCaption","value":"Подключить пульт"}]},{"code":"en","entries":[{"key":"title","value":"BAM — gamepad"},{"key":"connecting","value":"Connecting…"},{"key":"connected","value":"Connected"},{"key":"busy","value":"The controller is open in another tab"},{"key":"disconnected","value":"Connection lost"},{"key":"controlMode","value":"Direction control mode"},{"key":"sticks","value":"Joysticks"},{"key":"dpads","value":"Directional pads"},{"key":"enterFullscreen","value":"Fullscreen"},{"key":"exitFullscreen","value":"Leave fullscreen"},{"key":"pause","value":"Pause"},{"key":"playerOne","value":"Player 1"},{"key":"playerTwo","value":"Player 2"},{"key":"action","value":"Action"},{"key":"stickOne","value":"Player 1 joystick"},{"key":"stickTwo","value":"Player 2 joystick"},{"key":"dpadOne","value":"Player 1 directional pad"},{"key":"dpadTwo","value":"Player 2 directional pad"},{"key":"actionOne","value":"Player 1 action"},{"key":"actionTwo","value":"Player 2 action"},{"key":"reconnecting","value":"Reconnecting…"},{"key":"rescan","value":"Scan a new QR code"},{"key":"network","value":"Service unavailable"},{"key":"directFailed","value":"Check Wi-Fi and VPN"},{"key":"unsupported","value":"WebRTC unavailable"},{"key":"pairing","value":"Linking to the game…"},{"key":"background","value":"Return to controller"},{"key":"reconnectCaption","value":"Connect controller"}]}]};
+    const languages = new Map(languageData.locales.map(locale => [locale.code, new Map(locale.entries.map(entry => [entry.key, entry.value]))]));
+    const requestedLanguage = new URL(location.href).searchParams.get('lang') || languageData.defaultLocale;
+    const language = languages.has(requestedLanguage) ? requestedLanguage : languageData.defaultLocale;
+    const t = key => languages.get(language).get(key) || languages.get(languageData.defaultLocale).get(key) || '';
+    document.documentElement.lang = language;
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
+    document.querySelector('#control-mode').setAttribute('aria-label', t('controlMode'));
+    const fullscreenButton = document.querySelector('#fullscreen');
+    fullscreenButton.dataset.enter = t('enterFullscreen');
+    fullscreenButton.dataset.exit = t('exitFullscreen');
+    fullscreenButton.textContent = t('enterFullscreen');
+    ['One', 'Two'].forEach((suffix, index) => {
+      const player = document.querySelectorAll('.player')[index];
+      player.querySelector('[data-stick]').setAttribute('aria-label', t('stick' + suffix));
+      player.querySelector('[data-dpad]').setAttribute('aria-label', t('dpad' + suffix));
+      player.querySelector('.action').setAttribute('aria-label', t('action' + suffix));
+    });
+    const statusLabel = document.querySelector('#status');
+    const fullscreen = document.querySelector('#fullscreen');
+    const controlMode = document.querySelector('#control-mode');
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const client = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
+    const inputUrl = new URL('input', location.href);
+    const sticks = Array.from(document.querySelectorAll('[data-stick]'), pad => ({
+      pad, dpad: pad.parentElement.querySelector('[data-dpad]'),
+      thumb: pad.querySelector('.thumb'), pointer: null, x: 0, y: 0
+    }));
+    const held = new Map();
+    const queue = [];
+    const neutral = '000000000';
+    let current = neutral;
+    let sending = false;
+    let movementFrame = 0;
+
+    function showStatus(message, connected = false) {
+      if (statusLabel.textContent !== message) statusLabel.textContent = message;
+      statusLabel.toggleAttribute('data-connected', connected);
+    }
+
+    function readSnapshot() {
+      let buttons = 0;
+      for (const button of held.values()) buttons |= 1 << Number(button.dataset.button);
+      // Button mask followed by left X/Y and right X/Y as signed bytes in hexadecimal.
+      const axes = sticks.flatMap(({x, y}) => [x, y]);
+      return buttons.toString(16) + axes.map(axis => (axis & 255).toString(16).padStart(2, '0')).join('');
+    }
+
+    function queueSnapshot(edge) {
+      const next = readSnapshot();
+      if (next === current) return;
+      current = next;
+      const last = queue[queue.length - 1];
+      if (last && !last.edge && !edge) last.value = next;
+      else {
+        // Keep taps and releases in order, even when a movement packet is still in flight.
+        if (queue.length >= 16) queue.length = 0;
+        queue.push({value: next, edge});
+      }
+      void send();
+    }
+
+    function center(stick) {
+      stick.pointer = null;
+      stick.x = stick.y = 0;
+      stick.pad.removeAttribute('data-held');
+      stick.dpad.removeAttribute('data-held');
+      for (const direction of stick.dpad.querySelectorAll('[data-held]')) direction.removeAttribute('data-held');
+      stick.thumb.style.removeProperty('--x');
+      stick.thumb.style.removeProperty('--y');
+    }
+
+    function clearControls() {
+      if (movementFrame) cancelAnimationFrame(movementFrame);
+      movementFrame = 0;
+      for (const button of held.values()) button.removeAttribute('data-held');
+      held.clear();
+      for (const stick of sticks) center(stick);
+      current = neutral;
+      queue.length = 0;
+    }
+
+    const webController = window.BamPhoneClient?.(clearControls, (key, connected) => showStatus(t(key), connected));
+
+    async function send() {
+      if (webController) {
+        while (queue.length) webController.send(queue.shift().value);
+        return;
+      }
+      if (sending || queue.length === 0) return;
+      sending = true;
+      const request = new AbortController();
+      const timeout = setTimeout(() => request.abort(), 800);
+      try {
+        const response = await fetch(inputUrl, {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'X-BAM-Controller': client + ':' + queue.shift().value },
+          signal: request.signal
+        });
+        if (response.ok) showStatus(t('connected'), true);
+        else {
+          clearControls();
+          showStatus(response.status === 409 ? t('busy') : t('disconnected'));
+        }
+      } catch {
+        clearControls();
+        showStatus(t('disconnected'));
+      } finally {
+        clearTimeout(timeout);
+        sending = false;
+        void send();
+      }
+    }
+
+    function localPoint(pad, event) {
+      const box = pad.getBoundingClientRect();
+      // In portrait the whole controller is rotated clockwise, including its touch axes.
+      return portrait.matches
+        ? {x: (event.clientY - box.top) * pad.clientWidth / box.height,
+           y: (box.right - event.clientX) * pad.clientHeight / box.width}
+        : {x: (event.clientX - box.left) * pad.clientWidth / box.width,
+           y: (event.clientY - box.top) * pad.clientHeight / box.height};
+    }
+
+    function moveDirection(stick, pad, event) {
+      const point = localPoint(pad, event);
+      const dx = point.x - pad.clientWidth / 2;
+      const dy = point.y - pad.clientHeight / 2;
+      if (pad === stick.dpad) {
+        const outsideCenter = Math.hypot(dx, dy) > pad.clientWidth * Number(pad.dataset.deadzone);
+        const step = Math.PI / 4;
+        const angle = Math.round(Math.atan2(-dy, dx) / step) * step;
+        stick.x = outsideCenter ? Math.round(Math.cos(angle)) * 127 : 0;
+        stick.y = outsideCenter ? Math.round(Math.sin(angle)) * 127 : 0;
+        for (const direction of pad.querySelectorAll('[data-x], [data-y]')) {
+          const active = direction.hasAttribute('data-x')
+            ? Number(direction.dataset.x) === Math.sign(stick.x)
+            : Number(direction.dataset.y) === Math.sign(stick.y);
+          direction.toggleAttribute('data-held', active);
+        }
+        return;
+      }
+      const travel = Math.max(1, (pad.clientWidth - stick.thumb.offsetWidth) / 2);
+      const scale = Math.max(travel, Math.hypot(dx, dy));
+      stick.x = Math.round(127 * dx / scale);
+      stick.y = Math.round(-127 * dy / scale);
+      stick.thumb.style.setProperty('--x', travel * dx / scale + 'px');
+      stick.thumb.style.setProperty('--y', travel * dy / scale + 'px');
+    }
+
+    for (const stick of sticks) {
+      for (const pad of [stick.pad, stick.dpad]) {
+        pad.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || document.hidden || stick.pointer !== null) return;
+          event.preventDefault();
+          pad.setPointerCapture(event.pointerId);
+          stick.pointer = event.pointerId;
+          pad.setAttribute('data-held', '');
+          moveDirection(stick, pad, event);
+          queueSnapshot(true);
+        });
+        pad.addEventListener('pointermove', event => {
+          if (stick.pointer !== event.pointerId) return;
+          moveDirection(stick, pad, event);
+          if (movementFrame) return;
+          movementFrame = requestAnimationFrame(() => {
+            movementFrame = 0;
+            queueSnapshot(false);
+          });
+        });
+        const release = event => {
+          if (stick.pointer !== event.pointerId) return;
+          if (event.type === 'pointerup') queueSnapshot(false);
+          center(stick);
+          queueSnapshot(true);
+        };
+        pad.addEventListener('pointerup', release);
+        pad.addEventListener('pointercancel', release);
+        pad.addEventListener('lostpointercapture', release);
+      }
+    }
+
+    for (const button of document.querySelectorAll('[data-button]')) {
+      button.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || document.hidden) return;
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        held.set(event.pointerId, button);
+        button.setAttribute('data-held', '');
+        queueSnapshot(true);
+      });
+      const release = event => {
+        if (!held.delete(event.pointerId)) return;
+        if (!Array.from(held.values()).includes(button)) button.removeAttribute('data-held');
+        queueSnapshot(true);
+      };
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    }
+
+    function heartbeat() {
+      if (document.hidden || sending || queue.length !== 0) return;
+      queue.push({value: current, edge: false});
+      void send();
+    }
+
+    function releaseAll() {
+      clearControls();
+      queue.push({value: neutral, edge: true});
+      void send();
+    }
+
+    controlMode.addEventListener('change', () => {
+      releaseAll();
+      for (const stick of sticks) {
+        stick.pad.hidden = controlMode.value !== 'stick';
+        stick.dpad.hidden = controlMode.value !== 'dpad';
+      }
+    });
+
+    if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+      fullscreen.hidden = false;
+      fullscreen.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else {
+            await document.documentElement.requestFullscreen();
+            // Browsers may require fullscreen or reject orientation locking altogether.
+            try { await screen.orientation?.lock('landscape'); } catch { }
+          }
+        } catch {
+          fullscreen.hidden = true;
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fullscreen.textContent = document.fullscreenElement ? fullscreen.dataset.exit : fullscreen.dataset.enter;
+        releaseAll();
+      });
+    }
+
+    window.addEventListener('blur', releaseAll);
+    window.addEventListener('pagehide', releaseAll);
+    portrait.addEventListener('change', releaseAll);
+    document.addEventListener('contextmenu', event => {
+      if (event.target.closest('button, .direction-pad')) event.preventDefault();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseAll();
+      else heartbeat();
+    });
+    setInterval(heartbeat, window.BamPhoneClient?.heartbeat ?? 200);
+    heartbeat();
+  </script>
+</body>
+</html>
