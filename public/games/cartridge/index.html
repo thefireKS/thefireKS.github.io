@@ -46,12 +46,51 @@ setInterval(async () => {
     }
   }
 
+  const godotConfig = {"args":["--","--research-build-id=web-sha256:696f53b99e76a9c8387ed9eb18ec1ae3c971ef57d74eaa295af66eae1ff0010c"],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9395224,"index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+
+  async function currentRelease() {
+    const response = await fetch("research-build.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Не удалось проверить версию игры.");
+    const release = await response.json();
+    if (!/^[a-f0-9]{64}$/.test(release.bundle) ||
+        release.build_id !== "web-sha256:" + release.bundle ||
+        !/^[a-f0-9]{64}$/.test(release.files?.["index.pck"])) {
+      throw new Error("Повреждён манифест игры.");
+    }
+    const url = new URL(location.href);
+    if (godotConfig.args.includes("--research-build-id=" + release.build_id)) {
+      if (url.searchParams.has("release")) {
+        url.searchParams.delete("release");
+        history.replaceState(history.state, "", url);
+      }
+      return release;
+    }
+
+    // A cached launcher can outlive a deployment. Retry once, even during a CDN rollout.
+    if (url.searchParams.has("release")) throw new Error("Игра обновляется. Повтори загрузку чуть позже.");
+    url.searchParams.set("release", release.bundle);
+    location.replace(url);
+    return null;
+  }
+
+  async function loadPack(engine, release) {
+    const digest = release.files["index.pck"];
+    const hash = Uint8Array.from(digest.match(/../g), byte => parseInt(byte, 16));
+    const response = await fetch("index.pck?v=" + release.bundle, {
+      integrity: "sha256-" + btoa(String.fromCharCode(...hash)),
+    }).catch(() => null);
+    if (!response?.ok) throw new Error("Не удалось загрузить и проверить пакет игры. Обнови страницу.");
+    await engine.preloadFile(await response.arrayBuffer(), "index.pck");
+  }
+
   async function start() {
+    const release = await currentRelease();
+    if (!release) return;
     const missing = Engine.getMissingFeatures({ threads: false });
     if (missing.length) throw new Error(missing.join("\n"));
 
-    const engine = new Engine({"args":["--","--research-build-id=web-sha256:ab515a21ec3d1aa78d3643c75486dd7e306fb96855cd801a3f75e16819f788fb"],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9395240,"index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
-    await engine.startGame({
+    const engine = new Engine({
+      ...godotConfig,
       canvas,
       onProgress(loaded, total) {
         if (total) progress.value = loaded / total;
@@ -66,6 +105,9 @@ setInterval(async () => {
         restart.focus();
       },
     });
+    // Keep the HTTP cache key out of Godot's virtual filesystem and CLI arguments.
+    await Promise.all([engine.init(godotConfig.executable), loadPack(engine, release)]);
+    await engine.start({ args: ["--main-pack", "index.pck", ...godotConfig.args] });
     window.researchEngineStarted = true;
     status.hidden = true;
     canvas.focus();
