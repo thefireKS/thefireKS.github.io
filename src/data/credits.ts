@@ -13,7 +13,7 @@ export interface CreditRole {
 }
 
 export const siteCredits: CreditRole[] = [
-  { role: "developers", names: ["thefireks", "partaevil", "N1K04KA", "IAvocadoI"] },
+  { role: "developers", names: ["thefireks", "partaevil", "N1K04KA", "IAvocadoI", "tava", "steinrouge"] },
   { role: "artists", names: ["kiri.b", "lobotomi", "Dvoeglazova D.", "Salkov A."] },
   { role: "special thanks", names: ["1de", "Guulik", "Kostur", "Ashfid"] },
 ];
