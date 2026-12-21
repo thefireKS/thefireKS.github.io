@@ -1,0 +1,64 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  href: string;
+  caption?: string;
+}
+
+const { href, caption } = Astro.props;
+const iconOnly = !Astro.slots.has("default");
+---
+
+<a
+  href={href}
+  data-zoom={caption ?? ""}
+  aria-label={iconOnly ? `Enlarge ${caption}` : undefined}
+  aria-haspopup="dialog"
+  class:list={["zoom-link", { "icon-only": iconOnly }]}
+>
+  <slot />
+  <span aria-hidden="true"><Icon name="pixelarticons:zoom-in" /></span>
+</a>
+
+<style>
+  .zoom-link {
+    display: block;
+    position: relative;
+    cursor: zoom-in;
+    scroll-snap-align: start;
+  }
+
+  .icon-only {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    right: 0;
+    padding: .5rem;
+  }
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.5rem;
+    background: #201b19df;
+    color: white;
+  }
+
+  .zoom-link:not(.icon-only) span {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+  }
+
+  .zoom-link:is(:hover, :focus-visible) span {
+    color: var(--brand-color);
+  }
+
+  .zoom-link:focus-visible {
+    outline: 2px solid var(--brand-color);
+    outline-offset: -2px;
+  }
+</style>

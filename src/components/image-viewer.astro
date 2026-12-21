@@ -1,0 +1,106 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<dialog id="gallery" aria-labelledby="caption">
+  <div class="viewport">
+    <button id="zoom" aria-label="Увеличить / Zoom" aria-pressed="false">
+      <img id="photo" alt="" />
+    </button>
+  </div>
+  <div class="gallery-bar">
+    <button id="prev" aria-label="Назад / Previous"><Icon name="pixelarticons:chevron-left" /></button>
+    <p id="caption" aria-live="polite"></p>
+    <button id="next" aria-label="Далее / Next"><Icon name="pixelarticons:chevron-right" /></button>
+    <button id="close" aria-label="Закрыть / Close" autofocus><Icon name="pixelarticons:close" /></button>
+  </div>
+</dialog>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")];
+  const gallery = document.querySelector<HTMLDialogElement>("#gallery")!;
+  const viewport = gallery.querySelector<HTMLElement>(".viewport")!;
+  const zoom = gallery.querySelector<HTMLButtonElement>("#zoom")!;
+  const photo = gallery.querySelector<HTMLImageElement>("#photo")!;
+  const caption = gallery.querySelector("#caption")!;
+  let current = 0;
+
+  function resetZoom() {
+    zoom.setAttribute("aria-pressed", "false");
+    photo.style.removeProperty("width");
+    viewport.scrollTo(0, 0);
+  }
+
+  zoom.addEventListener("click", (event) => {
+    if (zoom.getAttribute("aria-pressed") === "true") return resetZoom();
+    if (!photo.naturalWidth) return;
+
+    const x = event.detail ? event.offsetX / photo.width : 0.5;
+    const y = event.detail ? event.offsetY / photo.height : 0.5;
+    // Small pixel artwork can already fit at its native size.
+    const width = photo.width < photo.naturalWidth ? photo.naturalWidth : photo.width * 2;
+    photo.style.width = width + "px";
+    zoom.setAttribute("aria-pressed", "true");
+    viewport.scrollTo(
+      photo.width * x - viewport.clientWidth / 2,
+      photo.height * y - viewport.clientHeight / 2,
+    );
+  });
+
+  function showImage(index: number) {
+    resetZoom();
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    // Read the current alt at open time so language changes are reflected.
+    const title = link.dataset.zoom || link.querySelector("img")?.alt || "";
+    photo.alt = title;
+    photo.src = link.href;
+    caption.textContent = `${current + 1} / ${links.length} · ${title}`;
+  }
+
+  links.forEach((link, index) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showImage(index);
+      gallery.showModal();
+    });
+  });
+  const prev = gallery.querySelector<HTMLButtonElement>("#prev")!;
+  const next = gallery.querySelector<HTMLButtonElement>("#next")!;
+  prev.hidden = next.hidden = links.length < 2;
+  prev.addEventListener("click", () => showImage(current - 1));
+  next.addEventListener("click", () => showImage(current + 1));
+  gallery.querySelector("#close")!.addEventListener("click", () => gallery.close());
+  gallery.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showImage(current - 1);
+    if (event.key === "ArrowRight") showImage(current + 1);
+  });
+  gallery.addEventListener("click", (event) => {
+    if (event.target === gallery) gallery.close();
+  });
+  gallery.addEventListener("close", () => photo.removeAttribute("src"));
+</script>
+
+<style>
+  :global(html:has(#gallery[open])) { overflow: hidden; }
+  #gallery {
+    margin: auto;
+    max-width: 96vw;
+    max-height: 98dvh;
+    background: var(--surface-color);
+    color: inherit;
+  }
+  #gallery::backdrop { background: #100b09ed; }
+  .viewport { max-width: 96vw; max-height: calc(98dvh - 5rem); overflow: auto; }
+  button { cursor: pointer; padding: .7rem; font-size: 1.4rem; }
+  button:hover { color: var(--brand-color); }
+  button:focus-visible { outline: 2px solid currentColor; }
+  #zoom { display: block; padding: 0; cursor: zoom-in; outline-offset: -3px; }
+  #photo { max-width: 96vw; max-height: calc(98dvh - 5rem); width: auto; height: auto; }
+  #zoom[aria-pressed="true"] { cursor: zoom-out; }
+  #zoom[aria-pressed="true"] img { max-width: none; max-height: none; }
+  :global([data-theme="art"]) #photo { image-rendering: pixelated; }
+  .gallery-bar { display: flex; align-items: center; gap: .25rem; padding: .4rem; }
+  #caption { flex: 1; text-align: center; font-size: .9rem; }
+</style>

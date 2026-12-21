@@ -1,6 +1,8 @@
 ---
 import ContentContainer from "$components/content-container.astro";
 import BaseLayout from "$components/layouts/base-layout.astro";
+import ImageViewer from "$components/image-viewer.astro";
+import ZoomLink from "$components/zoom-link.astro";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 
@@ -26,13 +28,15 @@ const { art } = Astro.props;
   </ContentContainer>
   <ul class="grid grid-cols-1 md:grid-cols-3 gap-4">
     {
-      art.data.images.map((image, index) => (
+      art.data.images.map((image) => (
         <li class="bg-surface-hover rounded-lg h-full flex flex-col overflow-hidden">
-          <Image
-            src={image.image}
-            alt={image.name}
-            class="h-96 w-full object-cover object-top"
-          />
+          <ZoomLink href={image.image.src}>
+            <Image
+              src={image.image}
+              alt={image.name}
+              class="h-96 w-full object-cover object-top"
+            />
+          </ZoomLink>
           <h3 class="mt-auto p-2 text-lg font-heading text-brand-secondary">
             {image.name}
           </h3>
@@ -40,4 +44,5 @@ const { art } = Astro.props;
       ))
     }
   </ul>
+  <ImageViewer />
 </BaseLayout>

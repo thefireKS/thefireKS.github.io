@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "$components/layouts/base-layout.astro";
+import ImageViewer from "$components/image-viewer.astro";
+import ZoomLink from "$components/zoom-link.astro";
 import { Icon } from "astro-icon/components";
 import windows from "../../../game-builds/bam-windows/manifest.json";
 
@@ -63,10 +65,9 @@ const size = Math.round(archive.size / 1_000_000);
       </header>
       <div class="shots" id="shots">
         {shots.map(([file, ru, en]) => (
-          <a href={`/games/bam/assets/${file}.webp`} aria-haspopup="dialog">
+          <ZoomLink href={`/games/bam/assets/${file}.webp`}>
             <img src={`/games/bam/assets/${file}.webp`} width="1920" height="1080" alt={ru} data-alt-en={en} />
-            <Icon name="pixelarticons:zoom-in" />
-          </a>
+          </ZoomLink>
         ))}
       </div>
     </section>
@@ -94,19 +95,7 @@ const size = Math.round(archive.size / 1_000_000);
       </div>
     </section>
 
-    <dialog id="gallery" aria-labelledby="caption">
-      <div class="viewport">
-        <button id="zoom" aria-label="Увеличить / Zoom" aria-pressed="false">
-          <img id="photo" alt="" />
-        </button>
-      </div>
-      <div class="gallery-bar">
-        <button id="prev" aria-label="Назад / Previous"><Icon name="pixelarticons:chevron-left" /></button>
-        <p id="caption" aria-live="polite"></p>
-        <button id="next" aria-label="Далее / Next"><Icon name="pixelarticons:chevron-right" /></button>
-        <button id="close" aria-label="Закрыть / Close" autofocus><Icon name="pixelarticons:close" /></button>
-      </div>
-    </dialog>
+    <ImageViewer />
 
     <dialog id="player" aria-label="Б.А.М.">
       <div id="game">
@@ -130,7 +119,7 @@ const size = Math.round(archive.size / 1_000_000);
       </div>
     </dialog>
   </article>
-  <script is:inline src="/games/bam/game.js?v=gallery-2" defer></script>
+  <script is:inline src="/games/bam/game.js?v=gallery-3" defer></script>
 </BaseLayout>
 
 <style>
@@ -148,8 +137,7 @@ const size = Math.round(archive.size / 1_000_000);
     --highlight: #503c32;
     background: linear-gradient(#ac4932, #582620);
   }
-  :global(html:has(#bam dialog[open])) { overflow: hidden; }
-  :global(html:has(#player[open])) { scrollbar-gutter: auto; }
+  :global(html:has(#player[open])) { overflow: hidden; scrollbar-gutter: auto; }
   #bam {
     --paper: #f5e3bc;
     --brick: #a43526;
@@ -162,7 +150,7 @@ const size = Math.round(archive.size / 1_000_000);
   [hidden] { display: none !important; }
   button, .action { cursor: pointer; }
   :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  .toolbar, .toolbar a, .languages, .tags, h2, h3, .action, .carousel-heading, .carousel-nav, .gallery-bar {
+  .toolbar, .toolbar a, .languages, .tags, h2, h3, .action, .carousel-heading, .carousel-nav {
     display: flex;
     align-items: center;
     gap: .65rem;
@@ -254,10 +242,7 @@ const size = Math.round(archive.size / 1_000_000);
     scroll-padding-inline: 1rem;
     scrollbar-width: none;
   }
-  .shots a { position: relative; cursor: zoom-in; scroll-snap-align: start; }
   .shots img { width: 100%; height: auto; }
-  .shots [data-icon] { position: absolute; right: .5rem; bottom: .5rem; background: #201b19df; padding: .25rem; width: 2rem; height: 2rem; }
-  .shots a:is(:hover, :focus-visible) { outline: 2px solid var(--brand-color); }
   .controls { display: grid; gap: 1.5rem 2rem; font-size: .95rem; line-height: 1.55; }
   h3 { margin-bottom: .55rem; font-weight: 700; color: var(--paper); }
   .controls p + p { margin-top: .4rem; }
@@ -285,17 +270,6 @@ const size = Math.round(archive.size / 1_000_000);
 
   dialog { margin: auto; color: inherit; background: var(--surface-color); }
   dialog::backdrop { background: #100b09ed; }
-  #gallery { max-width: 96vw; max-height: 98dvh; }
-  .viewport { max-width: 96vw; max-height: calc(98dvh - 5rem); overflow: auto; }
-  #zoom { display: block; cursor: zoom-in; }
-  #zoom:focus-visible { outline-offset: -3px; }
-  #photo { width: min(96vw, calc((98dvh - 5rem) * 16 / 9), 1920px); max-width: none; }
-  #zoom[aria-pressed="true"] { cursor: zoom-out; }
-  #zoom[aria-pressed="true"] img { width: 1920px; }
-  .gallery-bar { justify-content: center; gap: .25rem; padding: .4rem; }
-  #caption { flex: 1; text-align: center; font-size: .9rem; }
-  .gallery-bar button { padding: .7rem; }
-  .gallery-bar button:hover { color: var(--brand-color); }
   #player { width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; }
   #game, #canvas, #cover, #external-link { position: absolute; inset: 0; width: 100%; height: 100%; }
   #game { background: #291f19; }

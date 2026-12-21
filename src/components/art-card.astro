@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import ZoomLink from "$components/zoom-link.astro";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -9,21 +10,21 @@ interface Props {
 const { art } = Astro.props;
 ---
 
-<a
-  href={`/art/${art.data.title.toLowerCase()}`}
-  class="overflow-hidden rounded-lg bg-surface-hover"
->
-  <div class="h-64">
+<article class="relative overflow-hidden rounded-lg bg-surface-hover">
+  <div class="relative h-64">
     <Image
       src={art.data.cover}
-      alt={art.data.title}
+      alt={art.data.coverAlt ?? art.data.title}
       class="w-full h-full object-cover object-top"
     />
+    <ZoomLink href={art.data.cover.src} caption={art.data.title} />
   </div>
   <div class="p-4">
     <h4 class="text-lg text-brand-secondary font-heading font-semibold">
-      {art.data.title}
+      <a href={`/art/${art.data.title.toLowerCase()}`} class="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">
+        {art.data.title}
+      </a>
     </h4>
     <p>{art.data.description}</p>
   </div>
-</a>
+</article>

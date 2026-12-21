@@ -49,47 +49,6 @@ document.querySelector("#forward").addEventListener("click", () => slide(1));
 strip.addEventListener("scroll", updateRange);
 new ResizeObserver(updateRange).observe(strip);
 
-const gallery = document.querySelector("#gallery");
-const photo = document.querySelector("#photo");
-const zoom = document.querySelector("#zoom");
-const viewport = gallery.querySelector(".viewport");
-zoom.addEventListener("click", (event) => {
-  const enlarge = zoom.getAttribute("aria-pressed") !== "true";
-  const x = event.detail ? event.offsetX / photo.width : 0.5;
-  const y = event.detail ? event.offsetY / photo.height : 0.5;
-  zoom.setAttribute("aria-pressed", String(enlarge));
-  if (enlarge) {
-    viewport.scrollTo(photo.width * x - viewport.clientWidth / 2, photo.height * y - viewport.clientHeight / 2);
-  }
-});
-let current = 0;
-function showShot(index) {
-  zoom.setAttribute("aria-pressed", "false");
-  current = (index + shots.length) % shots.length;
-  const shot = shots[current];
-  photo.src = shot.src;
-  photo.alt = shot.alt;
-  document.querySelector("#caption").textContent = `${current + 1} / ${shots.length} · ${shot.alt}`;
-}
-shots.forEach((shot, index) => {
-  shot.parentElement.addEventListener("click", (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    showShot(index);
-    gallery.showModal();
-  });
-});
-document.querySelector("#prev").addEventListener("click", () => showShot(current - 1));
-document.querySelector("#next").addEventListener("click", () => showShot(current + 1));
-document.querySelector("#close").addEventListener("click", () => gallery.close());
-gallery.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowLeft") showShot(current - 1);
-  if (event.key === "ArrowRight") showShot(current + 1);
-});
-gallery.addEventListener("click", (event) => {
-  if (event.target === gallery) gallery.close();
-});
-
 const player = document.querySelector("#player");
 player.addEventListener("cancel", (event) => event.preventDefault());
 const game = document.querySelector("#game");
