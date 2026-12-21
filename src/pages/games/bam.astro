@@ -82,11 +82,25 @@ const size = Math.round(archive.size / 1_000_000);
         </div>
         <div>
           <h3><Icon name="pixelarticons:mouse" /><span data-en="Keyboard & mouse">Клавиатура и мышь</span></h3>
-          <p data-en="Player 1 uses WASD and Space. Player 2 holds the left mouse button and drags to move, then right-clicks to interact.">Первый игрок использует WASD и пробел. Второй двигает мышь с зажатой левой кнопкой, а правой выполняет действие.</p>
+          <p><span data-en="Player 1">Игрок 1</span> <kbd>WASD</kbd> + <kbd data-en="Space">Пробел</kbd></p>
+          <p class="mouse">
+            <span data-en="Player 2">Игрок 2</span>
+            <span class="mouse-actions">
+              <span><kbd data-en="LMB">ЛКМ</kbd> <span data-en="Drag to move">Зажмите и ведите мышь</span></span>
+              <span><kbd data-en="RMB">ПКМ</kbd> <span data-en="Interact">Действие</span></span>
+            </span>
+          </p>
         </div>
-        <div>
-          <h3><Icon name="pixelarticons:gamepad" /><span data-en="Gamepad">Геймпад</span></h3>
-          <p data-en="Share a controller. Player 1 uses the left stick or D-pad and LB/L1. Player 2 uses the right stick or face buttons and RB/R1.">Разделите геймпад на двоих. Первому игроку — левый стик или крестовина и LB/L1. Второму — правый стик или кнопки справа и RB/R1.</p>
+        <div class="gamepad">
+          <h3><Icon name="pixelarticons:gamepad" /><span data-en="Shared gamepad">Один геймпад</span></h3>
+          <p>
+            <span data-en="Player 1">Игрок 1</span>
+            <kbd data-en="Left stick">Левый стик</kbd> / <kbd>D-pad</kbd> + <kbd>LB/L1</kbd>
+          </p>
+          <p>
+            <span data-en="Player 2">Игрок 2</span>
+            <kbd data-en="Right stick">Правый стик</kbd> / <kbd>ABXY</kbd> + <kbd>RB/R1</kbd>
+          </p>
         </div>
         <div>
           <h3><Icon name="pixelarticons:device-phone" /><span data-en="Virtual gamepad">Виртуальный геймпад</span></h3>
@@ -246,7 +260,15 @@ const size = Math.round(archive.size / 1_000_000);
   .controls { display: grid; gap: 1.5rem 2rem; font-size: .95rem; line-height: 1.55; }
   h3 { margin-bottom: .55rem; font-weight: 700; color: var(--paper); }
   .controls p + p { margin-top: .4rem; }
+  .mouse { display: flex; align-items: baseline; gap: .25rem; }
+  .mouse > span:first-child { white-space: nowrap; }
+  .mouse-actions { display: grid; gap: .4rem; }
+  .mouse-actions > span { display: flex; align-items: baseline; gap: .4rem; }
   kbd { display: inline-block; padding: .1rem .35rem; background: var(--surface-color); border: 1px solid #876b55; border-bottom-width: 3px; border-radius: .3rem; }
+  .gamepad kbd { font-size: .85em; padding: .2rem .25rem; }
+  @container (max-width: 22rem) {
+    .gamepad p > span { display: block; margin-bottom: .2rem; }
+  }
   @container (min-width: 43rem) {
     .poster, .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
