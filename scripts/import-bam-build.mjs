@@ -3,17 +3,20 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { resolve, join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bamSource, windowsArchive, windowsSource } from "./bam-build-source.mjs";
 
 // Keep large Unity assets in Git-sized parts; Pages receives normal Unity files.
 const args = process.argv.slice(2);
 if (args[0] === "--") args.shift();
+const windows = args[0] === "--windows";
+if (windows) args.shift();
 if (args.length !== 1) {
-  console.error("Usage: pnpm import:bam -- /absolute/path/to/WebGL-build");
+  console.error("Usage: pnpm import:bam -- /path/to/WebGL-build  OR  pnpm import:bam -- --windows /path/to/build.zip");
   process.exit(1);
 }
 const source = resolve(args[0]);
 const build = join(source, "Build");
-const storage = fileURLToPath(new URL("../game-builds/bam/", import.meta.url));
+const storage = resolve(windows ? windowsSource : bamSource);
 const generatedRoots = ["../public/games/bam/", "../public/bam/", "../dist/games/bam/"].map(path => fileURLToPath(new URL(path, import.meta.url)));
 const chunkBytes = 90 * 1024 * 1024;
 
@@ -27,7 +30,7 @@ async function filesIn(directory) {
   return files;
 }
 
-try {
+async function webExport() {
   const sourceBuild = await realpath(build);
   for (const directory of [storage, ...generatedRoots]) {
     const generated = await realpath(directory).catch(error => {
@@ -54,8 +57,6 @@ try {
     throw error;
   });
   const files = [...await filesIn(build), ...(hasStreaming ? await filesIn(streaming) : [])];
-  const bytes = files.reduce((total, file) => total + file.size, 0);
-  if (bytes >= 1000000000) throw new Error("The build exceeds GitHub Pages' 1 GB site limit; reduce the Web build before importing.");
   const sourceInfo = await readFile(join(source, "source.json"), "utf8").then(JSON.parse, (error) => {
     if (error.code === "ENOENT") return null;
     throw error;
@@ -68,12 +69,27 @@ try {
     loaderUrl: url(loader), dataUrl: url(data), frameworkUrl: url(framework), codeUrl: url(wasm),
     streamingAssetsUrl: "./StreamingAssets", companyName: "halfwaypixel", productName: "BAM", productVersion: version,
   };
+  return { files, metadata: { config, ...(sourceInfo ? { source: sourceInfo } : {}) } };
+}
+
+async function windowsExport() {
+  const info = await stat(source);
+  if (!info.isFile() || !source.toLowerCase().endsWith(".zip") || !info.size) {
+    throw new Error("Supply a Windows player ZIP archive.");
+  }
+  return { files: [{ path: source, size: info.size }], metadata: {} };
+}
+
+try {
+  const { files, metadata } = await (windows ? windowsExport() : webExport());
+  const bytes = files.reduce((total, file) => total + file.size, 0);
+  if (bytes >= 1000000000) throw new Error("The build exceeds GitHub Pages' 1 GB site limit; reduce the build before importing.");
   await mkdir(dirname(storage), { recursive: true });
   const staging = await mkdtemp(join(dirname(storage), ".bam-import-"));
   const entries = [];
   try {
     for (const file of files) {
-      const path = relative(source, file.path).split(sep).join("/");
+      const path = windows ? windowsArchive : relative(source, file.path).split(sep).join("/");
       const hash = createHash("sha256");
       const parts = [];
       if (file.size > chunkBytes) {
@@ -94,7 +110,7 @@ try {
       }
       entries.push({ path, size: file.size, sha256: hash.digest("hex"), parts });
     }
-    await writeFile(join(staging, "manifest.json"), JSON.stringify({ config, files: entries, ...(sourceInfo ? { source: sourceInfo } : {}) }, null, 2) + "\n");
+    await writeFile(join(staging, "manifest.json"), JSON.stringify({ ...metadata, files: entries }, null, 2) + "\n");
     await rm(storage, { recursive: true, force: true });
     await rename(staging, storage);
   } finally { await rm(staging, { recursive: true, force: true }); }

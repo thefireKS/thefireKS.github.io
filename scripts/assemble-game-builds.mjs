@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bamSource, readBamManifest } from "./bam-build-source.mjs";
+import { bamSource, readBamManifest, readWindowsArchive, windowsSource, windowsArchive } from "./bam-build-source.mjs";
 
 import { assembleCartridgeBuild } from "./cartridge-build-source.mjs";
 
@@ -20,11 +20,12 @@ export async function cleanPublicBamBuilds() {
 
 export async function assembleBamBuild() {
   const manifest = await readBamManifest();
-  if (!manifest) return;
+  const archive = await readWindowsArchive();
   await mkdir(destination, { recursive: true });
   const staging = await mkdtemp(join(destination, ".assemble-"));
   try {
-    for (const entry of manifest.files) {
+    for (const entry of [...(manifest?.files ?? []), archive]) {
+      const source = entry === archive ? windowsSource : bamSource;
       const target = join(staging, entry.path);
       await mkdir(dirname(target), { recursive: true });
       const output = await open(target, "w");
@@ -32,7 +33,7 @@ export async function assembleBamBuild() {
       let size = 0;
       try {
         for (const part of entry.parts) {
-          for await (const chunk of createReadStream(join(bamSource, part))) {
+          for await (const chunk of createReadStream(join(source, part))) {
             hash.update(chunk);
             size += chunk.length;
             await output.writeFile(chunk);
@@ -41,6 +42,9 @@ export async function assembleBamBuild() {
       } finally { await output.close(); }
       if (size !== entry.size || hash.digest("hex") !== entry.sha256) throw new Error(`Build asset failed integrity check: ${entry.path}`);
     }
+    await rename(join(staging, windowsArchive), join(destination, windowsArchive));
+    console.log("BAM: Windows archive assembled and SHA-256 verified.");
+    if (!manifest) return;
     for (const name of ["Build", "StreamingAssets"]) {
       await rm(join(destination, name), { recursive: true, force: true });
       try { await rename(join(staging, name), join(destination, name)); }

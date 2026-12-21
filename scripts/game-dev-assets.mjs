@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { bamSource, readBamManifest } from "./bam-build-source.mjs";
+import { bamSource, readBamManifest, readWindowsArchive, windowsSource, windowsArchive } from "./bam-build-source.mjs";
 
 import { cartridgeAssets, cartridgeSource } from "./cartridge-build-source.mjs";
 
@@ -27,7 +27,11 @@ export function gameDevAssets() {
           return response.end();
         }
         // Astro's dev server does not resolve public directory index pages.
-        const gamePage = pathname.match(/^\/(bam|games\/bam|games\/cartridge)\/(?:index\.html)?$/);
+        if (pathname === "/games/bam/index.html") {
+          response.writeHead(308, { Location: "/games/bam/" + url.search });
+          return response.end();
+        }
+        const gamePage = pathname.match(/^\/(bam|games\/cartridge)\/(?:index\.html)?$/);
         if (gamePage) {
           const page = gamePage[1];
           const source = fileURLToPath(new URL(`../public/${page}/index.html`, import.meta.url));
@@ -53,6 +57,10 @@ export function gameDevAssets() {
             const { size } = await stat(file);
             return serve([file], size);
           }
+          if (relative === windowsArchive) {
+            const entry = await readWindowsArchive();
+            return serve(entry.parts.map(part => join(windowsSource, part)), entry.size);
+          }
           if (relative !== "build.json" && !/^(Build|StreamingAssets)\//.test(relative)) return next();
           const manifest = await readBamManifest();
           if (!manifest) return next();
@@ -77,6 +85,7 @@ export function gameDevAssets() {
             : relative.endsWith(".js") ? "application/javascript"
             : relative.endsWith(".wasm") ? "application/wasm"
             : relative.endsWith(".png") ? "image/png"
+            : relative.endsWith(".zip") ? "application/zip"
             : relative.endsWith(".json") ? "application/json; charset=utf-8"
             : relative.endsWith(".txt") ? "text/plain; charset=utf-8" : "application/octet-stream";
           response.setHeader("Cache-Control", "no-store");

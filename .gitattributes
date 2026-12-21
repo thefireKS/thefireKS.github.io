@@ -1,0 +1,2 @@
+# Verified game exports and archive parts must match their manifests byte for byte.
+game-builds/** -text

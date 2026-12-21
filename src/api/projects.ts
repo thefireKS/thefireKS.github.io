@@ -68,9 +68,9 @@ const localProjects: LocalProject[] = [
     // The season start is the sort key; only releaseLabel is displayed on the card.
     publishedAt: "2026-09-01T00:00:00Z",
     releaseLabel: "Autumn 2026",
-    platforms: ["browser"],
-    sourceLabel: "Web build",
-    primaryLabel: "Play in browser",
+    platforms: ["browser", "windows"],
+    sourceLabel: "Web & Windows",
+    primaryLabel: "Play or download",
   },
 ];
 

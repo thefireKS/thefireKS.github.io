@@ -1,0 +1,325 @@
+---
+import BaseLayout from "$components/layouts/base-layout.astro";
+import { Icon } from "astro-icon/components";
+import windows from "../../../game-builds/bam-windows/manifest.json";
+
+const shots = [
+  ["taiga", "Вдвоём за пилой", "Working the two-man saw"],
+  ["river", "Бревно для переправы", "Carrying a log to the crossing"],
+  ["lunch", "Раздача обеда", "Serving lunch"],
+  ["rockfall", "Камнепад на перевале", "Rockfall at the mountain pass"],
+  ["flight", "Доставка шпал вертолётом", "A helicopter delivers sleepers"],
+];
+const [archive] = windows.files;
+const size = Math.round(archive.size / 1_000_000);
+---
+
+<BaseLayout
+  theme="bam"
+  siteMainTitle="Б.А.М. | B.A.M."
+  description="Вдвоём постройте Байкало-Амурскую магистраль. Play B.A.M. in your browser or download it for Windows."
+  ogImage="/images/game-covers/bam.png"
+>
+  <article id="bam" lang="ru">
+    <header class="toolbar">
+      <a href="/games/#bam"><Icon name="pixelarticons:arrow-left" /><span data-en="All games">Все игры</span></a>
+      <div role="group" aria-label="Язык / Language" class="languages">
+        <button lang="ru" aria-pressed="true">RU</button>
+        <button lang="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <section class="poster">
+      <img class="artwork" src="/images/game-covers/bam.png" width="630" height="500" alt="Б.А.М." fetchpriority="high" />
+      <div class="summary">
+        <h1 data-en="Baikal–Amur Mainline">Байкало-Амурская магистраль</h1>
+        <ul class="tags">
+          <li data-en="Co-op">Кооператив</li>
+          <li data-en="Party Game">Для компании</li>
+          <li data-en="Arcade">Аркада</li>
+          <li data-en="Top-Down">Вид сверху</li>
+        </ul>
+        <p data-en="Build a railway through the taiga together. Fell trees, haul sleepers and lay track across five historic sections of the line. Each gives you three shifts to meet your quota. Even cooking lunch takes teamwork!">Проложите дорогу через тайгу вдвоём. Рубите деревья, носите шпалы и укладывайте рельсы. На каждом из пяти участков БАМа у вас три смены, чтобы выполнить план. В перерывах вместе варите обед!</p>
+      </div>
+      <div class="actions">
+        <button id="start" class="action" disabled><Icon name="pixelarticons:play" /><span data-en="Play in browser">Играть в браузере</span></button>
+        <a class="action download" href={`/games/bam/${archive.path}`} download>
+          <Icon name="pixelarticons:download" /><span data-en="Download for Windows">Скачать для Windows</span>
+          <small>x64 · ZIP · {size} MB</small>
+        </a>
+      </div>
+      <p id="error" role="alert" hidden data-en="Unable to load the game. Reload the page to try again.">Не удалось загрузить игру. Обновите страницу, чтобы повторить попытку.</p>
+      <noscript>Для запуска игры включите JavaScript. Enable JavaScript to play in the browser.</noscript>
+    </section>
+
+    <section class="panel" aria-labelledby="screenshots">
+      <header class="carousel-heading">
+        <h2 id="screenshots"><Icon name="pixelarticons:image-gallery" /><span data-en="Screenshots">Скриншоты</span></h2>
+        <div class="carousel-nav">
+          <button id="back" aria-controls="shots" aria-label="Назад / Previous"><Icon name="pixelarticons:chevron-left" /></button>
+          <output id="range"></output>
+          <button id="forward" aria-controls="shots" aria-label="Далее / Next"><Icon name="pixelarticons:chevron-right" /></button>
+        </div>
+      </header>
+      <div class="shots" id="shots">
+        {shots.map(([file, ru, en]) => (
+          <a href={`/games/bam/assets/${file}.webp`} aria-haspopup="dialog">
+            <img src={`/games/bam/assets/${file}.webp`} width="1920" height="1080" alt={ru} data-alt-en={en} />
+            <Icon name="pixelarticons:zoom-in" />
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="pixelarticons:users" /><span data-en="Controls for two players">Управление для двоих</span></h2>
+      <div class="controls">
+        <div>
+          <h3><Icon name="pixelarticons:keyboard" /><span data-en="Shared keyboard">Одна клавиатура</span></h3>
+          <p><span data-en="Player 1">Игрок 1</span> <kbd>WASD</kbd> + <kbd data-en="Space">Пробел</kbd></p>
+          <p><span data-en="Player 2">Игрок 2</span> <kbd>← ↑ ↓ →</kbd> + <kbd>Enter</kbd></p>
+        </div>
+        <div>
+          <h3><Icon name="pixelarticons:mouse" /><span data-en="Keyboard & mouse">Клавиатура и мышь</span></h3>
+          <p data-en="Player 1 uses WASD and Space. Player 2 holds the left mouse button and drags to move, then right-clicks to interact.">Первый игрок использует WASD и пробел. Второй двигает мышь с зажатой левой кнопкой, а правой выполняет действие.</p>
+        </div>
+        <div>
+          <h3><Icon name="pixelarticons:gamepad" /><span data-en="Gamepad">Геймпад</span></h3>
+          <p data-en="Share a controller. Player 1 uses the left stick or D-pad and LB/L1. Player 2 uses the right stick or face buttons and RB/R1.">Разделите геймпад на двоих. Первому игроку — левый стик или крестовина и LB/L1. Второму — правый стик или кнопки справа и RB/R1.</p>
+        </div>
+        <div>
+          <h3><Icon name="pixelarticons:device-phone" /><span data-en="Virtual gamepad">Виртуальный геймпад</span></h3>
+          <p data-en="Connect your phone and computer to the same Wi-Fi network. Scan the QR code in the game menu to share a virtual gamepad on one phone.">Подключите телефон и компьютер к одной сети Wi-Fi. Отсканируйте QR-код в меню игры, чтобы открыть на телефоне геймпад для двоих.</p>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="gallery" aria-labelledby="caption">
+      <div class="viewport">
+        <button id="zoom" aria-label="Увеличить / Zoom" aria-pressed="false">
+          <img id="photo" alt="" />
+        </button>
+      </div>
+      <div class="gallery-bar">
+        <button id="prev" aria-label="Назад / Previous"><Icon name="pixelarticons:chevron-left" /></button>
+        <p id="caption" aria-live="polite"></p>
+        <button id="next" aria-label="Далее / Next"><Icon name="pixelarticons:chevron-right" /></button>
+        <button id="close" aria-label="Закрыть / Close" autofocus><Icon name="pixelarticons:close" /></button>
+      </div>
+    </dialog>
+
+    <dialog id="player" aria-label="Б.А.М.">
+      <div id="game">
+        <canvas id="canvas" tabindex="0" aria-label="Б.А.М." hidden></canvas>
+        <div id="cover">
+          <img src="/games/bam/assets/station-sign.png" alt="Б.А.М." width="1400" height="400" />
+          <progress id="progress" max="1" value="0" aria-label="Загрузка / Loading"></progress>
+          <p role="status"><span data-en="Loading game">Загружаем игру</span>… <span id="status">0%</span></p>
+        </div>
+        <div class="player-tools">
+          <button id="fullscreen" hidden data-en="Fullscreen">Во весь экран</button>
+          <a id="exit" href="/games/bam/" data-en="Exit game">Выйти из игры</a>
+        </div>
+        <section id="external-link" role="dialog" aria-modal="true" aria-labelledby="external-title" hidden>
+          <div>
+            <h2 id="external-title" data-en="The browser blocked a new tab">Браузер заблокировал новую вкладку</h2>
+            <a id="external-url" target="_blank" rel="noopener noreferrer" data-en="Open page">Открыть страницу</a>
+            <button id="external-close" data-en="Return to game">Вернуться к игре</button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+  </article>
+  <script is:inline src="/games/bam/game.js?v=gallery-2" defer></script>
+</BaseLayout>
+
+<style>
+  @font-face {
+    font-family: "BAM Oswald";
+    src: url("/games/bam/assets/Oswald-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  :global(html[data-theme="bam"]) {
+    --brand-color: #ffb478;
+    --brand-color-secondary: #ffe4ab;
+    --surface-color: #201b19;
+    --surface-hover: #392e29;
+    --highlight: #503c32;
+    background: linear-gradient(#ac4932, #582620);
+  }
+  :global(html:has(#bam dialog[open])) { overflow: hidden; }
+  :global(html:has(#player[open])) { scrollbar-gutter: auto; }
+  #bam {
+    --paper: #f5e3bc;
+    --brick: #a43526;
+    --ink: #3d2920;
+    --display: "BAM Oswald", sans-serif;
+    display: grid;
+    gap: 1.25rem;
+    container-type: inline-size;
+  }
+  [hidden] { display: none !important; }
+  button, .action { cursor: pointer; }
+  :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .toolbar, .toolbar a, .languages, .tags, h2, h3, .action, .carousel-heading, .carousel-nav, .gallery-bar {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+  .toolbar { justify-content: space-between; font: bold .9rem var(--font-heading); }
+  .toolbar a:hover { color: var(--brand-color); }
+  .languages { gap: 0; border: 2px solid var(--highlight); border-radius: .4rem; }
+  .languages button { padding: .5rem .85rem; }
+  .languages button:hover { background: var(--surface-hover); }
+  .languages [aria-pressed="true"], .languages [aria-pressed="true"]:hover { background: var(--paper); color: var(--ink); }
+  [data-icon] { width: 1.4rem; height: 1.4rem; flex-shrink: 0; }
+  .poster {
+    display: grid;
+    gap: clamp(1rem, 2.4cqi, 1.75rem);
+    padding: clamp(1.15rem, 2.6cqi, 2rem);
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 70% 20%, #fff8df88, transparent 80%),
+      repeating-linear-gradient(0deg, #70502b07 0 1px, transparent 1px 4px),
+      var(--paper);
+    border: 1px solid var(--brick);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 6px #a231297a, 0 4px 0 #7c241e;
+  }
+  .artwork { width: 100%; height: auto; align-self: start; border: 1px solid #7c241e70; }
+  .summary { align-self: center; }
+  .tags { flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+  .tags li {
+    padding: .2rem .55rem;
+    background: #a4352612;
+    border: 1px solid #a435265c;
+    color: #76281f;
+    border-radius: 2px;
+    font: 650 .82rem/1.4 system-ui;
+  }
+  h1 {
+    margin-bottom: 1rem;
+    color: #86271e;
+    font: 700 clamp(1.85rem, 4.2cqi, 3rem)/1.12 var(--display);
+    text-wrap: balance;
+  }
+  .summary p { line-height: 1.55; }
+  .actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: .25rem;
+  }
+  .action {
+    justify-content: center;
+    background: var(--brick);
+    color: #fff3d4;
+    font: 700 1.3rem/1.2 var(--display);
+    padding: .75rem;
+    min-height: 3.5rem;
+    outline: 1px solid #ffe4ab80;
+    outline-offset: -5px;
+    border-radius: 2px;
+    box-shadow: 0 4px #72271c;
+  }
+  .download {
+    background: #355044;
+    box-shadow: 0 4px #21362c;
+    flex-wrap: wrap;
+    row-gap: .3rem;
+  }
+  .download small { font: 600 .78rem system-ui; }
+  .action:focus-visible { outline-color: var(--ink); }
+  .action:hover { filter: brightness(1.13); }
+  .action:active { transform: translateY(2px); }
+  .action:disabled { opacity: .6; cursor: wait; }
+  #error, noscript { grid-column: 1 / -1; color: var(--brick); }
+  .panel { border: 2px solid var(--highlight); border-radius: .5rem; overflow: hidden; }
+  h2 { color: var(--brand-color); padding: .7rem 1rem; font: bold 1.15rem var(--font-heading); }
+  .carousel-heading { justify-content: space-between; gap: .25rem; }
+  .carousel-nav { gap: .25rem; padding-right: .4rem; }
+  .carousel-nav button { padding: .6rem; }
+  .carousel-nav button:hover { color: var(--brand-color); background: var(--surface-hover); }
+  #range { font: .85rem var(--font-mono); color: var(--paper); }
+  .shots, .controls { background: var(--surface-hover); padding: 1rem; }
+  .shots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2rem) / 3);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .shots a { position: relative; cursor: zoom-in; scroll-snap-align: start; }
+  .shots img { width: 100%; height: auto; }
+  .shots [data-icon] { position: absolute; right: .5rem; bottom: .5rem; background: #201b19df; padding: .25rem; width: 2rem; height: 2rem; }
+  .shots a:is(:hover, :focus-visible) { outline: 2px solid var(--brand-color); }
+  .controls { display: grid; gap: 1.5rem 2rem; font-size: .95rem; line-height: 1.55; }
+  h3 { margin-bottom: .55rem; font-weight: 700; color: var(--paper); }
+  .controls p + p { margin-top: .4rem; }
+  kbd { display: inline-block; padding: .1rem .35rem; background: var(--surface-color); border: 1px solid #876b55; border-bottom-width: 3px; border-radius: .3rem; }
+  @container (min-width: 43rem) {
+    .poster, .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 42.999rem) {
+    .artwork { max-width: 28rem; justify-self: center; }
+    .shots { grid-auto-columns: calc((100% - 1rem) / 2); }
+  }
+  @container (max-width: 36rem) {
+    .shots { grid-auto-columns: 100%; }
+    .actions { gap: .6rem; }
+    .action { flex-direction: column; font-size: 1rem; text-align: center; padding: .7rem .4rem; gap: .35rem; }
+    .download small { font-size: .7rem; }
+    .carousel-heading h2 { font-size: 1rem; padding-inline: .65rem 0; }
+  }
+  @container (max-width: 21rem) {
+    .carousel-heading [data-icon="pixelarticons:image-gallery"] { display: none; }
+    .carousel-nav button { padding-inline: .4rem; }
+    .controls { font-size: .875rem; }
+    h1 { font-size: 1.65rem; }
+  }
+
+  dialog { margin: auto; color: inherit; background: var(--surface-color); }
+  dialog::backdrop { background: #100b09ed; }
+  #gallery { max-width: 96vw; max-height: 98dvh; }
+  .viewport { max-width: 96vw; max-height: calc(98dvh - 5rem); overflow: auto; }
+  #zoom { display: block; cursor: zoom-in; }
+  #zoom:focus-visible { outline-offset: -3px; }
+  #photo { width: min(96vw, calc((98dvh - 5rem) * 16 / 9), 1920px); max-width: none; }
+  #zoom[aria-pressed="true"] { cursor: zoom-out; }
+  #zoom[aria-pressed="true"] img { width: 1920px; }
+  .gallery-bar { justify-content: center; gap: .25rem; padding: .4rem; }
+  #caption { flex: 1; text-align: center; font-size: .9rem; }
+  .gallery-bar button { padding: .7rem; }
+  .gallery-bar button:hover { color: var(--brand-color); }
+  #player { width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; }
+  #game, #canvas, #cover, #external-link { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #game { background: #291f19; }
+  #canvas { outline: none; }
+  #cover, #external-link { display: grid; place-items: center; align-content: center; gap: 1rem; background: var(--paper); color: var(--ink); }
+  #cover img { width: min(80vw, 36rem); }
+  #progress {
+    appearance: none;
+    width: min(70vw, 26rem);
+    height: 1rem;
+    padding: 2px;
+    border: 1px solid #793322;
+    background: #dfc38d;
+    color: var(--brick);
+  }
+  #progress::-webkit-progress-bar { background: transparent; }
+  #progress::-webkit-progress-value { background: var(--brick); }
+  #progress::-moz-progress-bar { background: var(--brick); }
+  .player-tools { position: absolute; bottom: 0; right: 0; display: flex; gap: .5rem; }
+  #game:not(:is(:fullscreen, :-webkit-full-screen)) #canvas { height: calc(100% - 2.5rem); }
+  #game:is(:fullscreen, :-webkit-full-screen) .player-tools { display: none; }
+  .player-tools > *, #external-link button { background: #3d2920eb; color: var(--paper); padding: .5rem .9rem; font: 700 .9rem var(--display); }
+  #external-link { background: #291f19e8; text-align: center; }
+  #external-link div { background: var(--paper); padding: 1.5rem; }
+  #external-title { color: var(--ink); }
+  #external-url { display: block; margin: 1rem; text-decoration: underline; }
+</style>

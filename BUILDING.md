@@ -17,9 +17,9 @@ Links to itch.io game pages remain ordinary links.
 
 ## Game releases
 
-Keep launch pages and site artwork in `public/games/<slug>/` and exported game
-files in `game-builds/<slug>/`. Both directories are tracked. Never put runtime
-files in `public` or edit `dist` by hand.
+Keep static player files and site artwork in `public/games/<slug>/` and exported
+games in `game-builds/`. Keep generated files out of `public` and avoid editing
+`dist` by hand. Git must preserve the exported bytes, including line endings.
 
 - `pnpm dev` serves the stored exports at `/games/<slug>/` alongside their pages.
 - `pnpm build` runs Astro, then assembles both exports into `dist/games/`.
@@ -66,12 +66,12 @@ The game has no site catalog entry or automatic update hook.
 
 ## B.A.M. WebGL build
 
-`game-builds/bam/` is the single stored game payload. Its manifest records file
+`game-builds/bam/` holds the WebGL export. Its manifest records file
 sizes, hashes, and the source game commit. Large files can be stored in parts.
 Do not delete this directory when cleaning generated output.
 
-`public/games/bam/` holds only the player page, JavaScript and artwork. It no
-longer contains a second copy of the Unity payload.
+`src/pages/games/bam.astro` renders the bilingual game page. Its player script,
+screenshots and artwork live in `public/games/bam/`.
 
 - `pnpm dev` serves the stored game files directly through Vite middleware,
   joining parts while streaming. It does not write another game build.
@@ -93,3 +93,20 @@ pnpm build
 
 Import replaces only `game-builds/bam/`; it does not generate another local copy.
 The local post-commit publisher follows the same import → build → publish flow.
+
+## B.A.M. Windows download
+
+Build a non-development Windows x64 player with the enabled scenes and a
+1024 px maximum texture size. Put `BAM.exe`, `BAM_Data/`, the DLLs and the other
+Unity runtime files at the root of a ZIP. Exclude the `*_DoNotShip` folders.
+
+```sh
+pnpm import:bam -- --windows /path/to/BAM-Windows-x64.zip
+pnpm build
+```
+
+Commit the manifest and parts in `game-builds/bam-windows/` together. The
+page reads the download size from this manifest. The dev server streams
+the parts as one ZIP, and the production build verifies the SHA-256 hash
+when assembling `dist/games/bam/BAM-Windows-x64.zip`. Windows and WebGL
+imports are independent.

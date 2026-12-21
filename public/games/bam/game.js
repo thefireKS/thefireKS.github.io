@@ -1,10 +1,102 @@
 "use strict";
 
+const page = document.querySelector("#bam");
+const languages = page.querySelectorAll(".languages button");
+const translations = page.querySelectorAll("[data-en]");
+const shots = [...page.querySelectorAll(".shots img")];
+for (const node of translations) node.dataset.ru = node.textContent;
+for (const shot of shots) shot.dataset.altRu = shot.alt;
+
+function setLanguage(lang) {
+  page.lang = lang;
+  for (const button of languages) button.setAttribute("aria-pressed", String(button.lang === lang));
+  for (const node of translations) node.textContent = node.dataset[lang];
+  for (const shot of shots) shot.alt = lang === "en" ? shot.dataset.altEn : shot.dataset.altRu;
+}
+
+for (const button of languages) {
+  button.addEventListener("click", () => {
+    setLanguage(button.lang);
+    try { localStorage.setItem("bam-language", button.lang); } catch { /* Storage is optional. */ }
+  });
+}
+let preferred;
+try { preferred = localStorage.getItem("bam-language"); } catch { /* Use the browser language. */ }
+setLanguage((preferred || navigator.language).startsWith("ru") ? "ru" : "en");
+
+// Measure the actual slide spacing so swipes, keyboard focus and the buttons
+// all use the same snap positions at every breakpoint.
+const strip = document.querySelector("#shots");
+const range = document.querySelector("#range");
+function carouselState() {
+  const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+  const last = Math.round((strip.scrollWidth - strip.clientWidth) / step);
+  const first = Math.max(0, Math.min(last, Math.round(strip.scrollLeft / step)));
+  return { first, last, step };
+}
+function updateRange() {
+  const { first, last } = carouselState();
+  const end = first + shots.length - last;
+  range.textContent = `${first + 1}${end === first + 1 ? "" : "–" + end} / ${shots.length}`;
+}
+function slide(direction) {
+  const { first, last, step } = carouselState();
+  const index = (first + direction + last + 1) % (last + 1);
+  strip.scrollTo({ left: index * step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+}
+document.querySelector("#back").addEventListener("click", () => slide(-1));
+document.querySelector("#forward").addEventListener("click", () => slide(1));
+strip.addEventListener("scroll", updateRange);
+new ResizeObserver(updateRange).observe(strip);
+
+const gallery = document.querySelector("#gallery");
+const photo = document.querySelector("#photo");
+const zoom = document.querySelector("#zoom");
+const viewport = gallery.querySelector(".viewport");
+zoom.addEventListener("click", (event) => {
+  const enlarge = zoom.getAttribute("aria-pressed") !== "true";
+  const x = event.detail ? event.offsetX / photo.width : 0.5;
+  const y = event.detail ? event.offsetY / photo.height : 0.5;
+  zoom.setAttribute("aria-pressed", String(enlarge));
+  if (enlarge) {
+    viewport.scrollTo(photo.width * x - viewport.clientWidth / 2, photo.height * y - viewport.clientHeight / 2);
+  }
+});
+let current = 0;
+function showShot(index) {
+  zoom.setAttribute("aria-pressed", "false");
+  current = (index + shots.length) % shots.length;
+  const shot = shots[current];
+  photo.src = shot.src;
+  photo.alt = shot.alt;
+  document.querySelector("#caption").textContent = `${current + 1} / ${shots.length} · ${shot.alt}`;
+}
+shots.forEach((shot, index) => {
+  shot.parentElement.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showShot(index);
+    gallery.showModal();
+  });
+});
+document.querySelector("#prev").addEventListener("click", () => showShot(current - 1));
+document.querySelector("#next").addEventListener("click", () => showShot(current + 1));
+document.querySelector("#close").addEventListener("click", () => gallery.close());
+gallery.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft") showShot(current - 1);
+  if (event.key === "ArrowRight") showShot(current + 1);
+});
+gallery.addEventListener("click", (event) => {
+  if (event.target === gallery) gallery.close();
+});
+
+const player = document.querySelector("#player");
+player.addEventListener("cancel", (event) => event.preventDefault());
 const game = document.querySelector("#game");
 const canvas = document.querySelector("#canvas");
 const cover = document.querySelector("#cover");
 const start = document.querySelector("#start");
-const status = document.querySelector("#status");
+const loadingStatus = document.querySelector("#status");
 const progress = document.querySelector("#progress");
 const fullscreen = document.querySelector("#fullscreen");
 let config;
@@ -13,14 +105,13 @@ let phase = "loading-config";
 function fail(error) {
   console.error("BAM could not start:", error);
   phase = "error";
-  cover.hidden = false;
-  canvas.hidden = true;
-  fullscreen.hidden = true;
-  progress.hidden = true;
-  status.textContent = "Не удалось загрузить игру. Обновите страницу или попробуйте позже.";
-  start.hidden = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  player.close();
+  document.querySelector("#error").hidden = false;
   start.disabled = false;
-  start.textContent = "Попробовать ещё раз";
+  start.querySelector("span").dataset.ru = "Попробовать ещё раз";
+  start.querySelector("span").dataset.en = "Try again";
+  setLanguage(page.lang);
 }
 
 function syncFullscreenButton() {
@@ -123,9 +214,7 @@ start.addEventListener("click", async () => {
   if (phase === "error") { window.location.reload(); return; }
   if (phase !== "ready") return;
   phase = "starting";
-  start.hidden = true;
-  progress.hidden = false;
-  status.textContent = "Загружаем игру… 0%";
+  player.showModal();
   // This same-page interaction also allows Unity's Web Audio to play menu music.
   enterFullscreen();
   canvas.hidden = false;
@@ -141,7 +230,7 @@ start.addEventListener("click", async () => {
     }, (value) => {
       if (phase === "error") return;
       progress.value = value;
-      status.textContent = `Загружаем игру… ${Math.round(value * 100)}%`;
+      loadingStatus.textContent = `${Math.round(value * 100)}%`;
     });
     if (phase === "error") return;
     phase = "playing";
@@ -162,14 +251,14 @@ canvas.addEventListener("keydown", (event) => {
 
 (async () => {
   try {
-    const response = await fetch("./build.json", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    const response = await fetch("/games/bam/build.json", { cache: "no-store", signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`Build configuration: HTTP ${response.status}`);
     config = await response.json();
-    for (const key of ["loaderUrl", "dataUrl", "frameworkUrl", "codeUrl"]) {
+    for (const key of ["loaderUrl", "dataUrl", "frameworkUrl", "codeUrl", "streamingAssetsUrl"]) {
       if (typeof config[key] !== "string" || !config[key]) throw new Error(`Missing ${key}`);
+      config[key] = new URL(config[key], response.url).href;
     }
     phase = "ready";
-    status.textContent = "Нажмите, чтобы включить звук и открыть игру на весь экран.";
     start.disabled = false;
   } catch (error) {
     fail(error);
