@@ -55,7 +55,15 @@ const { project } = Astro.props;
     transform: translateY(-3px);
     box-shadow: inset 0 0 0 5px #f0ddab, inset 0 0 0 6px #a231295c, 0 7px 0 #7c241e;
   }
-  .bam-cover { margin: 0; overflow: hidden; border: 1px solid #a2312966; background: #d9bb8d; }
+  .bam-cover {
+    place-self: center;
+    width: 100%;
+    max-width: 16rem;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #a2312966;
+    background: #d9bb8d;
+  }
   .bam-cover img { display: block; width: 100%; height: auto; transition: transform 220ms ease; }
   .bam-card:hover .bam-cover img { transform: scale(1.025); }
   .bam-copy { min-width: 0; align-self: center; padding: 0 .25rem .25rem; }
@@ -64,6 +72,6 @@ const { project } = Astro.props;
   .bam-date { color: #7c241e; font: 700 1rem/1.4 "BAM Oswald", sans-serif; }
   .bam-copy p { margin: .8rem 0 0; font: 1rem/1.65 system-ui, sans-serif; }
   @media (min-width: 768px) {
-    .bam-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.5rem; padding: 1.5rem; }
+    .bam-card { grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
   }
 </style>
