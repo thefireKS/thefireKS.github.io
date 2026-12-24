@@ -2,8 +2,8 @@
   "files": [
     {
       "path": "BAM-Windows-x64.zip",
-      "size": 133973929,
-      "sha256": "a58f4cb26020686955f82ac5fd7e66ced32566cf8800b6defbde75ec3154452b",
+      "size": 159491587,
+      "sha256": "a75276c095d97a844f85942a187adc44cad8266ae8905f93ec473bf790dc06c2",
       "parts": [
         "BAM-Windows-x64.zip.part-000",
         "BAM-Windows-x64.zip.part-001"
